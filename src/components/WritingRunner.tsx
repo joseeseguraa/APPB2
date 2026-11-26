@@ -27,7 +27,7 @@ export function PromptBox({ task }: { task: Pick<WritingTask, 'prompt' | 'notes'
       <p className="passage !text-[1.05rem] whitespace-pre-line">{task.prompt}</p>
       {task.notes && (
         <div className="mt-3 text-[0.95rem]">
-          <p className="font-semibold">Notes. Write about:</p>
+          <p className="font-semibold">{levelInfo().level === 'b1' ? 'Your notes:' : 'Notes. Write about:'}</p>
           <ol className="mt-1 space-y-0.5">
             {task.notes.map((n, i) => (
               <li key={i} className="flex gap-2">

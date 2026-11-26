@@ -23,7 +23,47 @@ interface Cell {
 
 type Paper = { name: string; time: string; weight: string; about: string; cells: Cell[] }
 
+/** B1 Preliminary: Reading (6 partes), Writing, Listening y Speaking, cada uno el 25 %. */
+function b1Papers(): Paper[] {
+  const names = ['Avisos y mensajes', 'Emparejar personas y textos', 'Texto largo', 'Frases que faltan', 'Huecos con 4 opciones', 'Huecos sin opciones']
+  const email = findPart('writing', 'email')
+  return [
+    {
+      name: 'Reading',
+      time: '45 min',
+      weight: '25% de la nota',
+      about: '6 partes y 32 preguntas, todas de 1 punto. Las Parts 5 y 6 son de vocabulario y gramática dentro de un texto.',
+      cells: names.map((name, i) => ({ n: i + 1, name, to: `/s/reading/part-${i + 1}`, part: findPart('reading', `part-${i + 1}`) })),
+    },
+    {
+      name: 'Writing',
+      time: '45 min',
+      weight: '25% de la nota',
+      about: 'Dos textos de unas 100 palabras: un email obligatorio y un article o una story, a elegir.',
+      cells: [
+        { n: 1, name: 'Email', to: email ? '/s/writing/email' : undefined, part: email },
+        { n: 2, name: 'Article o story', to: email ? '/s/writing' : undefined },
+      ],
+    },
+    {
+      name: 'Listening',
+      time: 'unos 30 min',
+      weight: '25% de la nota',
+      about: '4 partes y 25 preguntas. Cada grabación se escucha dos veces.',
+      cells: ['Elegir la imagen', 'Diálogos cortos', 'Completar huecos', 'Entrevista'].map((name, i) => ({ n: i + 1, name })),
+    },
+    {
+      name: 'Speaking',
+      time: '12 min',
+      weight: '25% de la nota',
+      about: 'En pareja con otro candidato y ante dos examinadores.',
+      cells: ['Entrevista', 'Describir una foto', 'Tarea en pareja', 'Conversación'].map((name, i) => ({ n: i + 1, name })),
+    },
+  ]
+}
+
 function papers(): Paper[] {
+  if (getLevel() === 'b1') return b1Papers()
   const c1 = getLevel() === 'c1'
   const rue: Cell[] = [
     { n: 1, name: 'Multiple-choice cloze', to: '/s/use-of-english/part-1', part: findPart('use-of-english', 'part-1') },
@@ -114,13 +154,15 @@ function ExamCell({ cell, progress }: { cell: Cell; progress: ProgressMap }) {
 export default function ExamPage() {
   const progress = loadProgress()
   const PAPERS = papers()
-  const c1 = getLevel() === 'c1'
+  const level = getLevel()
+  const c1 = level === 'c1'
+  const hours = level === 'b1' ? '2 horas y cuarto' : c1 ? '4 horas' : '3 horas y media'
   return (
     <div className="max-w-5xl">
       <PageHeader
         icon="exam"
         title={`El examen ${levelInfo().exam}`}
-        lead={`Cuatro pruebas y unas ${c1 ? '4 horas' : '3 horas y media'} en total. Entra en cualquier parte para ver su guía y practicarla.`}
+        lead={`Cuatro pruebas y unas ${hours} en total. Entra en cualquier parte para ver su guía y practicarla.`}
       />
       <div className="grid gap-5">
         {PAPERS.map((paper) => (
@@ -132,7 +174,7 @@ export default function ExamPage() {
               </p>
               <p className="basis-full text-[0.95rem] text-ink-2 leading-relaxed">{paper.about}</p>
             </div>
-            <div className={`grid grid-cols-2 sm:grid-cols-4 ${paper.cells.length > 7 ? 'lg:grid-cols-8' : 'lg:grid-cols-7'} gap-0.5 px-2 pb-2 border-t border-line pt-2`}>
+            <div className={`grid grid-cols-2 sm:grid-cols-4 ${paper.cells.length > 7 ? 'lg:grid-cols-8' : paper.cells.length === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-7'} gap-0.5 px-2 pb-2 border-t border-line pt-2`}>
               {paper.cells.map((c) => (
                 <ExamCell key={c.n} cell={c} progress={progress} />
               ))}
@@ -141,7 +183,9 @@ export default function ExamPage() {
         ))}
       </div>
       <p className="mt-6 text-sm text-ink-3 max-w-2xl">
-        {c1
+        {level === 'b1'
+          ? 'Cada prueba se puntúa en la escala de Cambridge (de 102 a 170). Para aprobar el B1 hace falta una media de 140; con 160 o más obtienes un B2.'
+          : c1
           ? 'Cada prueba se puntúa en la escala de Cambridge (de 142 a 210). Para aprobar el C1 hace falta una media de 180; con 200 o más obtienes un C2.'
           : 'Cada prueba se puntúa en la escala de Cambridge (de 122 a 190). Para aprobar el B2 hace falta una media de 160.'}
       </p>

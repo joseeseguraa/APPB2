@@ -1,5 +1,6 @@
 import type { Exercise } from '../types'
 import { isCorrect } from './answers'
+import { getLevel } from './level'
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
 
@@ -19,9 +20,11 @@ export function questionCount(ex: Exercise): number {
 
 /**
  * Puntos de examen por pregunta (como en el examen real):
- * Parts 1-3 y 7: 1 punto · Part 4: 2 · Parts 5 y 6: 2. Fuera del examen: 1.
+ * B2: Parts 1-3 y 7: 1 punto · Part 4: 2 · Parts 5 y 6: 2. B1: todas 1. Fuera del examen: 1.
  */
 export function marksPerQuestion(ex: Exercise): number {
+  // B1 Preliminary: todas las preguntas del Reading valen 1 punto
+  if (getLevel() === 'b1') return 1
   if (ex.kind === 'matching') return ex.marks ?? 1
   return ex.kind === 'kwt' || ex.kind === 'reading-mc' || ex.kind === 'gapped-text' ? 2 : 1
 }

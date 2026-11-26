@@ -61,6 +61,8 @@ export function buildCard(ex: Exercise, q: number): Exercise | null {
       return { ...ex, id, items: [ex.items[q]] } as Exercise
     case 'reading-mc': {
       const r = ex.questions[q]
+      // B1 Part 1: el aviso va con la pregunta, así que se puede practicar suelta tal cual
+      if (r.notice) return { ...base, kind: 'reading-mc', text: '', questions: [r] }
       return { ...base, kind: 'choice', items: [{ sentence: r.question, options: [...r.options], answer: r.answer, explanation: r.explanation }] }
     }
     default:
@@ -110,14 +112,22 @@ function seeded(seed: string) {
   }
 }
 
+/** ¿La pregunta se entiende sin leer un texto largo? (las de Reading multiple choice dependen del texto, salvo los avisos de B1). */
+function standsAlone(c: Card): boolean {
+  return c.source.kind !== 'reading-mc' || Boolean(c.source.questions[c.q]?.notice)
+}
+
 /** 10 preguntas variadas para el reto del día: mezcla de Use of English, Grammar, Vocabulary y Reading. */
 export function dailyCards(date: string, count = 10): Card[] {
   const rnd = seeded(`reto-${date}`)
-  const pool = allCards().filter((c) => c.source.kind !== 'reading-mc') // las de Reading dependen del texto
+  const pool = allCards().filter(standsAlone)
   // repartir entre secciones para que haya variedad
   const bySection = new Map<string, Card[]>()
   for (const c of pool) bySection.set(c.section.slug, [...(bySection.get(c.section.slug) ?? []), c])
-  const quotas: Record<string, number> = { 'use-of-english': 4, grammar: 3, vocabulary: 3 }
+  // B1 no tiene Use of English: sus huecos (Parts 5 y 6) y avisos (Part 1) están en Reading
+  const quotas: Record<string, number> = bySection.has('use-of-english')
+    ? { 'use-of-english': 4, grammar: 3, vocabulary: 3 }
+    : { reading: 4, grammar: 3, vocabulary: 3 }
   const picked: Card[] = []
   for (const [slug, n] of Object.entries(quotas)) {
     const list = [...(bySection.get(slug) ?? [])]
@@ -143,9 +153,9 @@ export function partKey(section: SectionInfo, part: PartInfo): string {
   return `${section.slug}/${part.slug}`
 }
 
-/** Preguntas sueltas que se pueden practicar fuera de su texto (sin Reading, que depende del texto). */
+/** Preguntas sueltas que se pueden practicar fuera de su texto (sin las de Reading que dependen de un texto largo). */
 export function practiceCards(): Card[] {
-  return allCards().filter((c) => c.source.kind !== 'reading-mc')
+  return allCards().filter(standsAlone)
 }
 
 /**

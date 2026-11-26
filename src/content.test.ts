@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sections } from './data/sections'
 import { c1Sections } from './data/c1/sections'
+import { b1Sections } from './data/b1/sections'
 import { LEVELS, type Level } from './lib/level'
 import { containsKeyword, countKwtWords, isCorrect, normalize } from './lib/answers'
 import { checkAll, parseErrorSentence, questionCount, splitGaps } from './lib/exercise'
@@ -8,6 +9,7 @@ import type { Exercise } from './types'
 import { countWords } from './lib/writing'
 
 const byLevel: { level: Level; list: typeof sections }[] = [
+  { level: 'b1', list: b1Sections },
   { level: 'b2', list: sections },
   { level: 'c1', list: c1Sections },
 ]
@@ -137,6 +139,17 @@ describe('contenido', () => {
               }
               break
             case 'reading-mc':
+              if (ex.questions.some((q) => q.notice)) {
+                // B1 Part 1: cada pregunta con su aviso y 3 opciones
+                expect(level).toBe('b1')
+                for (const q of ex.questions) {
+                  expect(q.notice && q.notice.length, ex.id).toBeGreaterThan(15)
+                  expect(new Set(q.options).size).toBe(3)
+                  expect(q.answer).toBeLessThan(3)
+                  expect(q.explanation.length).toBeGreaterThan(20)
+                }
+                break
+              }
               expect(ex.text.split(/\n\s*\n/).length).toBeGreaterThanOrEqual(4)
               for (const q of ex.questions) {
                 expect(new Set(q.options).size).toBe(4)
@@ -146,7 +159,9 @@ describe('contenido', () => {
             case 'gapped-text': {
               const nums = splitGaps(ex.text).filter((x): x is number => typeof x === 'number')
               expect(nums).toEqual(ex.answers.map((_, i) => i))
-              expect(ex.sentences).toHaveLength(ex.answers.length + 1)
+              // B1 (Part 4): 5 huecos y 8 frases; B2 y C1: sobra una
+              expect(ex.sentences).toHaveLength(ex.answers.length + (level === 'b1' ? 3 : 1))
+              for (const e of ex.explanations) expect(e.length).toBeGreaterThan(20)
               expect(new Set(ex.answers).size).toBe(ex.answers.length)
               expect(ex.explanations).toHaveLength(ex.answers.length)
               break
@@ -156,6 +171,12 @@ describe('contenido', () => {
               for (const q of ex.questions) {
                 expect(q.answer).toBeGreaterThanOrEqual(0)
                 expect(q.answer).toBeLessThan(ex.sections.length)
+              }
+              // B1 Part 2: 5 personas y 8 textos; cada texto es la respuesta de una persona como mucho
+              if (level === 'b1') {
+                expect(ex.sections).toHaveLength(8)
+                expect(new Set(ex.questions.map((q) => q.answer)).size).toBe(ex.questions.length)
+                for (const q of ex.questions) expect(q.explanation.length).toBeGreaterThan(30)
               }
               // todas las secciones son respuesta de al menos un enunciado (no en los textos cruzados de C1, con 4 preguntas)
               if (ex.questions.length >= 10) expect(new Set(ex.questions.map((q) => q.answer)).size).toBe(ex.sections.length)

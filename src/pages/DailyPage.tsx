@@ -3,6 +3,7 @@ import { dailyCards } from '../lib/cards'
 import { addMistake, dateKey, loadDaily, saveDaily } from '../lib/review'
 import QuizSession from '../components/QuizSession'
 import { btn, PageHeader, Panel } from '../components/ui'
+import { startLink } from '../data/sections'
 
 export default function DailyPage() {
   const today = dateKey()
@@ -56,7 +57,7 @@ export default function DailyPage() {
       <PageHeader
         icon="daily"
         title="Reto diario"
-        lead="Diez preguntas variadas de Use of English, Grammar y Vocabulary. Cada día son distintas, y son las mismas para todo el que use la app ese día."
+        lead={`Diez preguntas variadas de ${startLink().label === 'Reading' ? 'Reading (Parts 1, 5 y 6)' : 'Use of English'}, Grammar y Vocabulary. Cada día son distintas, y son las mismas para todo el que use la app ese día.`}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] items-start">
         <Panel className="p-6">

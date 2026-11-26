@@ -19,20 +19,34 @@ const C1_POINTS = {
   writing: [[10, 142], [16, 160], [24, 180], [34, 200], [40, 210]] as Points, // 2 tareas × 20 · /40
 }
 
+// B1 Preliminary ("B1 Preliminary and B1 Preliminary for Schools for exams from 2020", Cambridge, 2019). Máximo 170.
+// No hay Use of English: Reading (Parts 1–6, 1 punto cada pregunta) y Writing.
+const B1_POINTS = {
+  reading: [[5, 102], [13, 120], [23, 140], [29, 160], [32, 170]] as Points, // Parts 1–6 · /32
+  useOfEnglish: [[0, 102], [1, 102]] as Points, // no existe en B1
+  writing: [[10, 102], [16, 120], [24, 140], [34, 160], [40, 170]] as Points, // 2 tareas × 20 · /40
+}
+
 /** Puntos de conversión del nivel activo (para tests: B2 por defecto). */
 export const SCALE_POINTS = B2_POINTS
 export function scalePoints() {
-  return getLevel() === 'c1' ? C1_POINTS : B2_POINTS
+  const level = getLevel()
+  return level === 'c1' ? C1_POINTS : level === 'b1' ? B1_POINTS : B2_POINTS
 }
+export const B1_SCALE_POINTS = B1_POINTS
 
 export const MAX_RAW = { reading: 42, useOfEnglish: 28, writing: 40 }
 export function maxRaw() {
-  return getLevel() === 'c1' ? { reading: 50, useOfEnglish: 28, writing: 40 } : MAX_RAW
+  const level = getLevel()
+  if (level === 'c1') return { reading: 50, useOfEnglish: 28, writing: 40 }
+  if (level === 'b1') return { reading: 32, useOfEnglish: 0, writing: 40 }
+  return MAX_RAW
 }
 
 /** Puntuación mínima que se informa en el nivel activo. */
 export function minScale() {
-  return getLevel() === 'c1' ? 142 : 122
+  const level = getLevel()
+  return level === 'c1' ? 142 : level === 'b1' ? 102 : 122
 }
 
 /** Devuelve la puntuación en la escala (122–190) o null si queda por debajo del mínimo que se informa. */
@@ -47,6 +61,13 @@ export function toScale(raw: number, points: Points): number | null {
 }
 
 export function gradeFor(scale: number | null): { label: string; cefr: string; tone: 'green' | 'amber' | 'red' } {
+  if (getLevel() === 'b1') {
+    if (scale === null || scale < 120) return { label: 'Sin certificado', cefr: '—', tone: 'red' }
+    if (scale < 140) return { label: 'Level A2', cefr: 'A2', tone: 'amber' }
+    if (scale < 153) return { label: 'Grade C', cefr: 'B1', tone: 'green' }
+    if (scale < 160) return { label: 'Grade B', cefr: 'B1', tone: 'green' }
+    return { label: 'Grade A', cefr: 'B2', tone: 'green' }
+  }
   if (getLevel() === 'c1') {
     if (scale === null || scale < 160) return { label: 'Sin certificado', cefr: '—', tone: 'red' }
     if (scale < 180) return { label: 'Level B2', cefr: 'B2', tone: 'amber' }

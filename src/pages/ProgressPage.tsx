@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { currentSections } from '../data/sections'
+import { currentSections, startLink } from '../data/sections'
+import { partKey, practiceCards } from '../lib/cards'
 import { exportData, importData, loadDays, loadHistory, loadProgress, resetAll, skillOf, streak, weeklyAccuracy, type ProgressMap } from '../lib/progress'
 import TrendChart from '../components/TrendChart'
 import { btn, Meter, PageHeader, Panel } from '../components/ui'
@@ -59,6 +60,7 @@ export default function ProgressPage() {
   const gTotal = graded.reduce((a, { e }) => a + progress[e.id].total, 0)
   const accuracy = gTotal ? Math.round((gScore / gTotal) * 100) : null
 
+  const practicable = new Set(practiceCards().map((c) => partKey(c.section, c.part)))
   const weak = stats
     .filter((s) => !s.isWriting && s.accuracy !== null && s.accuracy < 75)
     .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0))
@@ -102,8 +104,8 @@ export default function ProgressPage() {
         <Panel className="p-6 mb-10 max-w-2xl">
           <p className="font-bold">Aún no hay nada que mostrar</p>
           <p className="text-ink-2 mt-1">Haz tu primer ejercicio y aquí verás tus aciertos, tus puntos débiles y lo que conviene repasar.</p>
-          <Link to="/s/use-of-english" className={`${btn('primary', 'sm')} mt-4`}>
-            Empezar con Use of English
+          <Link to={startLink().to} className={`${btn('primary', 'sm')} mt-4`}>
+            Empezar con {startLink().label}
           </Link>
         </Panel>
       )}
@@ -127,10 +129,10 @@ export default function ProgressPage() {
                 </Link>
               ))}
             </Panel>
-            {weak.some((w) => w.sectionSlug !== 'reading') && (
+            {weak.some((w) => practicable.has(`${w.sectionSlug}/${w.partSlug}`)) && (
               <Link
                 to={`/practica?f=failed&p=${weak
-                  .filter((w) => w.sectionSlug !== 'reading')
+                  .filter((w) => practicable.has(`${w.sectionSlug}/${w.partSlug}`))
                   .map((w) => `${w.sectionSlug}/${w.partSlug}`)
                   .join(',')}`}
                 className={`${btn('secondary', 'sm')} mt-3`}
@@ -230,7 +232,8 @@ const SKILLS = [
 function Trends() {
   const history = loadHistory()
   if (history.filter((h) => skillOf(h.id) !== 'writing').length === 0) return null
-  const data = SKILLS.map((sk) => ({ ...sk, points: weeklyAccuracy(history, sk.slug) }))
+  const have = new Set(currentSections().map((s) => s.slug))
+  const data = SKILLS.filter((sk) => have.has(sk.slug)).map((sk) => ({ ...sk, points: weeklyAccuracy(history, sk.slug) }))
   return (
     <section className="mb-10">
       <h2 className="text-lg font-bold mb-1">Evolución</h2>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cardFor, type Card } from '../lib/cards'
+import { startLink } from '../data/sections'
 import { answerReview, dueKeys, INTERVALS, loadReview, parseKey } from '../lib/review'
 import QuizSession from '../components/QuizSession'
 import { btn, PageHeader, Panel } from '../components/ui'
@@ -61,11 +62,11 @@ export default function ReviewPage() {
         <Panel className="p-6 max-w-2xl">
           <p className="font-bold">No tienes errores pendientes</p>
           <p className="text-ink-2 mt-1">
-            Cuando falles una pregunta en Use of English, Grammar, Vocabulary o Reading (Part 5), aparecerá aquí para que la
+            Cuando falles una pregunta de {startLink().label === 'Reading' ? 'Reading' : 'Use of English, Reading'}, Grammar o Vocabulary, aparecerá aquí para que la
             repases en el momento justo.
           </p>
-          <Link to="/s/use-of-english" className={`${btn('primary', 'sm')} mt-4`}>
-            Practicar Use of English
+          <Link to={startLink().to} className={`${btn('primary', 'sm')} mt-4`}>
+            Practicar {startLink().label}
           </Link>
         </Panel>
       ) : (

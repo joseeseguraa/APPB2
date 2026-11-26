@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { LEVELS, setLevel, type Level } from '../lib/level'
 
 const ABOUT: Record<Level, { title: string; text: string }> = {
+  b1: { title: 'B1 Preliminary', text: 'Nivel intermedio. Reading en 6 partes, email y article o story de unas 100 palabras.' },
   b2: { title: 'B2 First', text: 'Nivel intermedio alto. Reading & Use of English en 7 partes, textos de 140–190 palabras.' },
   c1: { title: 'C1 Advanced', text: 'Nivel avanzado. Reading & Use of English en 8 partes, textos de 220–260 palabras.' },
 }

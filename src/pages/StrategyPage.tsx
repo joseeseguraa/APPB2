@@ -200,6 +200,84 @@ const C1_WRITING = [
   'Guarda 5 minutos para revisar registro, concordancias, ortografía y el número de palabras.',
 ]
 
+const B1_READING: Tip[] = [
+  {
+    part: 'Part 1, Avisos y mensajes',
+    to: '/s/reading/part-1',
+    minutes: '6 min',
+    steps: [
+      'Fíjate en quién escribe, a quién y para qué: un aviso, un mensaje de un amigo, una nota en la oficina.',
+      'Lee el texto y piensa qué quiere decir con tus palabras antes de mirar las tres opciones.',
+      'Comprueba cada opción con el texto: la correcta dice lo mismo con otras palabras.',
+    ],
+    trap: 'Las opciones incorrectas repiten palabras del texto, pero cambian el sentido (quién, cuándo, si es obligatorio o no).',
+  },
+  {
+    part: 'Part 2, Emparejar personas y textos',
+    to: '/s/reading/part-2',
+    minutes: '8 min',
+    steps: [
+      'Lee primero las 5 descripciones de personas y subraya lo que cada una NECESITA (normalmente tres cosas).',
+      'Busca en los 8 textos el único que cumple las tres condiciones.',
+      'Sobran 3 textos: muchos cumplen dos condiciones, pero no la tercera.',
+    ],
+    trap: 'Elegir un texto porque cumple una o dos condiciones. Tiene que cumplirlas todas.',
+  },
+  {
+    part: 'Part 3, Texto largo',
+    to: '/s/reading/part-3',
+    minutes: '10 min',
+    steps: [
+      'Lee el texto entero una vez para entender la idea general.',
+      'Las preguntas van en el orden del texto, salvo la última, que suele preguntar por el texto completo o la opinión del autor.',
+      'Busca la parte del texto de cada pregunta y lee la frase anterior y la siguiente.',
+    ],
+    trap: 'Una opción puede ser verdad según el texto pero no responder a la pregunta.',
+  },
+  {
+    part: 'Part 4, Frases que faltan',
+    to: '/s/reading/part-4',
+    minutes: '9 min',
+    steps: [
+      'Lee el texto entero antes de mirar las frases A–H.',
+      'Mira lo que hay antes y después de cada hueco: pronombres (it, they, this), conectores (but, also, so) y tiempos verbales.',
+      'Sobran 3 frases. Cuando termines, lee el texto con tus respuestas para comprobar que tiene sentido.',
+    ],
+    trap: 'Una frase puede hablar del mismo tema y aun así no encajar por un pronombre o un conector.',
+  },
+  {
+    part: 'Part 5, Huecos con 4 opciones',
+    to: '/s/reading/part-5',
+    minutes: '6 min',
+    steps: [
+      'Lee la frase entera, no solo el hueco: la palabra de después decide muchas veces (interested IN, good AT).',
+      'Piensa en combinaciones fijas: make friends, do homework, take a photo.',
+      'Descarta las opciones que tienen otro significado o no encajan con la gramática.',
+    ],
+    trap: 'Palabras de significado parecido que se usan de forma distinta: say/tell, look/see, borrow/lend.',
+  },
+  {
+    part: 'Part 6, Huecos sin opciones',
+    to: '/s/reading/part-6',
+    minutes: '6 min',
+    steps: [
+      'Decide qué tipo de palabra falta: preposición, artículo, pronombre, auxiliar, conector.',
+      'Escribe UNA sola palabra, sin contracciones.',
+      'Relee la frase completa con tu palabra para comprobarla.',
+    ],
+    trap: 'La ortografía cuenta. Una palabra mal escrita es un punto perdido.',
+  },
+]
+
+const B1_WRITING = [
+  'Tienes 45 minutos para dos textos de unas 100 palabras: unos 20 minutos para cada uno y 5 para revisar.',
+  'Part 1 es siempre un email y es obligatorio. Tienes que responder a las cuatro notas que acompañan al email.',
+  'En la Part 2 eliges entre un article y una story. Elige el que mejor sepas organizar, no el tema que más te guste.',
+  'En la story, la primera frase o el título te los dan: úsalos tal como están y cuenta la historia en pasado.',
+  'Escribe unas 100 palabras. Si escribes muchas menos, te dejas información; si escribes muchas más, cometes más errores.',
+  'Guarda tiempo para revisar los tiempos verbales, la ortografía y que has respondido a todo.',
+]
+
 const GENERAL = [
   'Los errores no restan puntos. No dejes nunca una pregunta en blanco.',
   'En la hoja de respuestas de Use of English (Parts 2, 3 y 4) se escribe en MAYÚSCULAS, a lápiz.',
@@ -208,10 +286,21 @@ const GENERAL = [
   'Si una pregunta te atasca, márcala y sigue. Vuelve a ella al final.',
 ]
 
+const B1_GENERAL = [
+  'Los errores no restan puntos. No dejes nunca una pregunta en blanco.',
+  'Todas las preguntas del Reading valen 1 punto, así que no te quedes atascado en ninguna.',
+  'En la Part 6 se escribe con letra clara y en MAYÚSCULAS si haces el examen en papel. La ortografía cuenta.',
+  'Si haces el examen en papel, pasa las respuestas a la hoja sobre la marcha: no hay tiempo extra al final.',
+  'Si una pregunta te atasca, márcala y sigue. Vuelve a ella al final.',
+]
+
 export default function StrategyPage() {
-  const c1 = getLevel() === 'c1'
-  const reading = c1 ? C1_READING : READING
-  const writing = c1 ? C1_WRITING : WRITING
+  const level = getLevel()
+  const c1 = level === 'c1'
+  const b1 = level === 'b1'
+  const reading = b1 ? B1_READING : c1 ? C1_READING : READING
+  const writing = b1 ? B1_WRITING : c1 ? C1_WRITING : WRITING
+  const general = b1 ? B1_GENERAL : GENERAL
   return (
     <div className="max-w-3xl">
       <PageHeader
@@ -223,7 +312,7 @@ export default function StrategyPage() {
       <section className="mb-10">
         <h2 className="text-xl font-bold mb-3">Antes de nada</h2>
         <Panel className="divide-y divide-line">
-          {GENERAL.map((t) => (
+          {general.map((t) => (
             <p key={t} className="px-5 py-3 text-[0.97rem]">
               {t}
             </p>
@@ -232,8 +321,15 @@ export default function StrategyPage() {
       </section>
 
       <section className="mb-10">
-        <h2 className="text-xl font-bold mb-1">Reading & Use of English</h2>
-        <p className="text-ink-2 mb-4">{c1 ? '1 h 30 min para 8 partes. Este reparto suma 90 minutos' : '1 h 15 min para 7 partes. Este reparto suma 75 minutos'}; ajústalo a tus puntos fuertes.</p>
+        <h2 className="text-xl font-bold mb-1">{b1 ? 'Reading' : 'Reading & Use of English'}</h2>
+        <p className="text-ink-2 mb-4">
+          {b1
+            ? '45 min para 6 partes. Este reparto suma 45 minutos'
+            : c1
+              ? '1 h 30 min para 8 partes. Este reparto suma 90 minutos'
+              : '1 h 15 min para 7 partes. Este reparto suma 75 minutos'}
+          ; ajústalo a tus puntos fuertes.
+        </p>
         <div className="space-y-4">
           {reading.map((t) => (
             <Panel key={t.part} className="p-5">

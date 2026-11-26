@@ -1,4 +1,4 @@
-# CONTEXTO — App de preparación B2 First (Cambridge)
+# CONTEXTO — App de preparación Cambridge (B1 Preliminary, B2 First y C1 Advanced)
 
 > Documento vivo. Claude lo lee al empezar cada sesión y lo actualiza al terminar.
 > Copia espejo en el proyecto de Claude "APP PREPARACIÓN B2".
@@ -79,6 +79,15 @@ src/
 - **Formato C1 (verificado en cambridgeenglish.org):** Reading & Use of English 1 h 30, 8 partes, 56 preguntas. P1 MC cloze (8), P2 open cloze (8), P3 word formation (8), P4 KWT (6, 3–6 palabras, 2 puntos), P5 MC (6, 2 puntos), P6 cross-text multiple matching (4, 2 puntos; tipo `matching` con `marks: 2`), P7 gapped text de párrafos (6, 2 puntos; `gapped-text` con `unit: 'paragraph'`), P8 multiple matching (10). P1 y P5–8 cuentan para Reading (/50); P2–4 para Use of English (/28). Writing 1 h 30: essay obligatorio + email/carta, proposal, report o review (220–260 palabras).
 - **Escala C1:** 142–210. 160–179 nivel B2, 180–192 Grade C, 193–199 Grade B, 200–210 Grade A (C2). Puntos de conversión para los simulacros: Reading /50: 17→142, 23→160, 32→180, 43→200. UoE /28: 8→142, 11→160, 16→180, 23→200. Writing /40: 10→142, 16→160, 24→180, 34→200.
 
+## 3c. B1 Preliminary (añadido el 26-nov, a petición de José)
+- **Nivel `b1`** en `lib/level.ts` (claves `appb2.b1.<name>`). Writing de unas 100 palabras (el contador marca 100–120), Reading 45 min, Writing 45 min, aprobado 140. En el selector aparece primero.
+- **Formato (verificado en cambridgeenglish.org, nov-2026):** Reading 45 min, 6 partes, 32 preguntas de 1 punto: P1 5 textos cortos con 3 opciones, P2 emparejar 5 personas con 8 textos, P3 texto largo con 5 preguntas de 4 opciones, P4 5 frases que faltan entre 8 (sobran 3), P5 MC cloze (6), P6 open cloze (6). Writing 45 min: P1 email obligatorio con 4 notas, P2 article o story (unas 100 palabras). Listening ~30 min, 4 partes, 25 preguntas. Speaking 10–12 min, 4 partes. Cada paper 25 %.
+- **B1 no tiene sección Use of English:** las Parts 5 y 6 están en Reading. El menú oculta las secciones que el nivel no tiene (`isHidden` en Layout), y `startLink()` (data/sections.ts) da el enlace para empezar a practicar. El reto diario en B1 saca 4 preguntas de Reading (avisos de la P1 y huecos de las P5–6), 3 de Grammar y 3 de Vocabulary.
+- **Tipos:** P1 usa `reading-mc` con `text: ''` y cada pregunta lleva `notice` y `noticeType` (helper `notice()`), 3 opciones; se pinta con `Notices` en ExercisePage y se puede practicar suelta. P2 es `matching` con 8 textos. P4 es `gapped-text` con `gapped(seed, frases, explicaciones, 3)`. `marksPerQuestion` da 1 punto a todo en B1.
+- **Contenido:** `src/data/b1/` (sections.ts, reading/part1..6[b].ts, writing/types.ts, grammar/g1..4.ts, vocabulary/v1..3.ts, flashcards.ts). Ids con prefijo `b1-`. `skillOf` quita el prefijo de nivel (arregla también la gráfica de evolución de C1).
+- **Escala B1** (`lib/score.ts`, "B1 Preliminary for exams from 2020"): Reading /32: 5→102, 13→120, 23→140, 29→160, 32→170. Writing /40: 10→102, 16→120, 24→140, 34→160, 40→170. 120–139 A2, 140–152 Grade C, 153–159 Grade B, 160–170 Grade A (B2). Simulacro de B1: Reading (6 partes) y Writing (email + article o story).
+- Regla de contenido: en las explicaciones de opciones que se barajan (mc, ch, rq, notice, gapped) no se citan letras.
+
 ## 3b. Sistema visual (rediseño del 14-nov-2026)
 Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como las casillas ovaladas impresas que se rellenan a lápiz.
 - **Colores** (`src/index.css`, `@theme`):
@@ -151,6 +160,7 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
   - En Mi progreso, "Dónde más fallas" tiene un botón que abre la práctica a medida con esas partes y solo las falladas (`/practica?f=failed&p=seccion/parte,...`).
   - En las preguntas sueltas (reto, práctica a medida y Mis errores), al corregir se puede abrir la teoría del tema o la guía de la parte sin salir de la sesión (`components/TheoryView.tsx`, compartido con `PartPage`).
   - En el reto y la práctica a medida, botón "Guardar en Mis errores" para las preguntas acertadas sin estar seguro.
+- [x] **F17 – B1 Preliminary** (26-nov): nivel nuevo con formato, guías, estrategia, simulacros y tarjetas. Reading 48 ejercicios (8 por parte), Writing 14 tareas (email 6, article 4, story 4, con teoría y modelo), Grammar 16 temas y Vocabulary 16 temas con 3 ejercicios cada uno (96), 190 tarjetas en 7 mazos.
 - [ ] **F11 – Ranking entre amigos** (al final, a petición de José). Hablado el 19-nov, sin decidir todavía:
   - Problema: hoy todo va en el navegador, así que la misma persona en dos dispositivos cuenta como dos.
   - Opciones: solo ranking sin cuentas (duplicados), código personal para enlazar dispositivos, o iniciar sesión con Google o enlace al email.
@@ -161,11 +171,12 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
 - [ ] **F9 – Extras:** más contenido (hecho en parte el 18-nov: UoE 10 por parte, Reading 6 por parte, Grammar 12 temas, Vocabulary 10 temas), corrección con IA, repetición espaciada
 
 ## 5. Estado actual
-- **Fase:** B2 y C1 completos (salvo Speaking, Listening y ranking, aplazados). F16 hecho. Siguiente: más mejoras para aprender en los dos niveles, o lo que pida José.
+- **Fase:** B1, B2 y C1 completos (salvo Speaking, Listening y ranking, aplazados). F17 (B1) hecho. Siguiente: lo que pida José. **Pendiente:** el commit de F17 se hizo el 26-nov pero no se pudo subir desde esa sesión (sin permiso de push al repo); José lo sube con el parche o en la siguiente sesión con acceso.
 - **Contenido actual:** 197 ejercicios o tareas: UoE 54 (13 en las Parts 1–3 y 15 en la Part 4), Reading 24 (8 por parte), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 24 (los 6 tipos del B2 First adulto). Además, 6 simulacros y 212 tarjetas en 7 mazos.
+- **Contenido B1:** 158 ejercicios o tareas: Reading 48 (8 por parte, 6 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 14. 6 simulacros y 190 tarjetas en 7 mazos.
 - **Contenido C1:** 202 ejercicios o tareas: UoE 54, Reading 32 (8 por parte, 4 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 20 (los 5 tipos del C1). 6 simulacros y 210 tarjetas en 7 mazos.
 - **Preferencia (18-nov):** nada de logros, compartir resultados ni funciones de "enganche". Solo cosas que ayuden a aprender.
-- **Preferencias de José (18-nov):** sin plan de estudio ni cuenta atrás de examen. En Writing basta con tener todos los tipos (la "story" solo existe en B2 First for Schools, así que no se incluye).
+- **Preferencias de José (18-nov):** sin plan de estudio ni cuenta atrás de examen. En Writing basta con tener todos los tipos (en B2 la "story" solo existe en B2 First for Schools, así que no se incluye; en B1 Preliminary sí es una opción de la Part 2 y está incluida).
 - La app está publicada en https://joseeseguraa.github.io/APPB2/ (repo público, despliegue con GitHub Actions).
 - Ideas para más adelante: un ejemplo "0" en cada ejercicio, como en el examen real; medio punto en la Part 4 cuando la respuesta está a medias.
 
@@ -190,6 +201,7 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
 | 2026-11-19 | Buscador de teoría y tarjetas, y tiempo a elegir en el modo examen (B2 y C1). 866 tests | Lo que pida José (Speaking aplazado) |
 | 2026-11-19 | Conversación sobre el ranking: dispositivos, alojamiento en GitHub Pages + Supabase y acceso solo con invitación (sin código) | José decide si se hace y qué cuenta en el ranking |
 | 2026-11-19 | F16: práctica a medida, enlace desde los puntos débiles, teoría dentro de las sesiones de preguntas y guardar acertadas en Mis errores (B2 y C1). 870 tests. Revisado en el navegador en escritorio y móvil | Más mejoras para aprender o lo que pida José (ranking aplazado) |
+| 2026-11-26 | F17: B1 Preliminary completo (formato, Reading 6 partes, Writing email/article/story, Grammar, Vocabulary, tarjetas, estrategia y simulacros). 1214 tests. Revisado en el navegador en escritorio y móvil | Más contenido para B1 o lo que pida José |
 
 ## 7. Comandos
 ```

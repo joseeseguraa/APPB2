@@ -120,24 +120,40 @@ export interface ErrorExercise {
 
 /* ---------- Reading ---------- */
 
-/** Reading Part 5 — texto largo + 6 preguntas de 4 opciones. Párrafos separados por línea en blanco. */
+/** Pregunta de opción múltiple de Reading. */
+export interface ReadingMcQuestion {
+  question: string
+  /** 4 opciones (B2/C1, B1 Part 3) o 3 (B1 Part 1) */
+  options: [string, string, string] | [string, string, string, string]
+  answer: number
+  explanation: string
+  /** B1 Part 1: el texto corto (aviso, nota, mensaje) que acompaña a esta pregunta */
+  notice?: string
+  /** B1 Part 1: tipo de texto corto, p. ej. "Notice", "Text message", "Email" */
+  noticeType?: string
+}
+
+/**
+ * Reading multiple choice. B2/C1 Part 5 y B1 Part 3: texto largo + preguntas de 4 opciones (párrafos separados por línea en blanco).
+ * B1 Part 1: `text` vacío y cada pregunta lleva su propio texto corto (`notice`) con 3 opciones.
+ */
 export interface ReadingMcExercise {
   id: string
   kind: 'reading-mc'
   title: string
   focus: string
   text: string
-  questions: { question: string; options: [string, string, string, string]; answer: number; explanation: string }[]
+  questions: ReadingMcQuestion[]
 }
 
-/** Reading Part 6 — texto con 6 huecos {1}..{6} y 7 frases (A–G), sobra una. */
+/** Reading Part 6 — texto con 6 huecos {1}..{6} y 7 frases (A–G), sobra una. En B1 (Part 4): 5 huecos y 8 frases, sobran tres. */
 export interface GappedTextExercise {
   id: string
   kind: 'gapped-text'
   title: string
   focus: string
   text: string
-  /** 7 frases; se muestran como A–G en este orden */
+  /** frases (7 en B2/C1, 8 en B1); se muestran como A, B, C… en este orden */
   sentences: string[]
   /** C1 Part 7: lo que falta son párrafos enteros */
   unit?: 'paragraph'

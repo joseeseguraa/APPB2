@@ -101,6 +101,11 @@ function ThemeToggle() {
   )
 }
 
+/** Secciones que no existen en el nivel activo (B1 no tiene Use of English) */
+function isHidden(it: NavItem) {
+  return it.to.startsWith('/s/') && !currentSections().some((s) => `/s/${s.slug}` === it.to)
+}
+
 /** Páginas que todavía no existen en C1 */
 const C1_SOON = new Set<string>([])
 
@@ -139,7 +144,7 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
         <div key={gi}>
           {g.title && <p className="px-3 mb-1.5 text-xs font-semibold text-ink-3">{g.title}</p>}
           <ul className="grid gap-0.5">
-            {g.items.map((it) => {
+            {g.items.filter((it) => !isHidden(it)).map((it) => {
               if (isSoon(it))
                 return (
                   <li key={it.to}>

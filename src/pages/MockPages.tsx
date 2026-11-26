@@ -17,6 +17,24 @@ import NotFound from './NotFound'
 
 /* ---------- Página principal del simulacro ---------- */
 
+/** Textos que cambian según el nivel. */
+function paperInfo() {
+  const level = getLevel()
+  if (level === 'b1')
+    return {
+      rueName: 'Reading',
+      rueTime: '45 min, 32 preguntas',
+      writingTime: '45 min, 2 textos',
+      part1: 'Email',
+    }
+  return {
+    rueName: 'Reading & Use of English',
+    rueTime: level === 'c1' ? '1 h 30 min, 56 preguntas' : '1 h 15 min, 52 preguntas',
+    writingTime: level === 'c1' ? '1 h 30 min, 2 textos' : '1 h 20 min, 2 textos',
+    part1: 'Essay',
+  }
+}
+
 export function MockHome() {
   const results = loadMocks()
   return (
@@ -40,17 +58,22 @@ export function MockHome() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <Link to={`/simulacro/${n}/rue`} className="block rounded-md border border-line p-4 hover:border-ink transition-colors">
-                    <p className="font-bold">Reading &amp; Use of English</p>
-                    <p className="text-sm text-ink-3">{getLevel() === 'c1' ? '1 h 30 min, 56 preguntas' : '1 h 15 min, 52 preguntas'}</p>
+                    <p className="font-bold">{paperInfo().rueName}</p>
+                    <p className="text-sm text-ink-3">{paperInfo().rueTime}</p>
                     {rue && (
                       <p className="mt-2 text-sm tabular-nums">
-                        Reading <b>{rue.scale.reading ?? `<${minScale()}`}</b>, Use of English <b>{rue.scale.useOfEnglish ?? `<${minScale()}`}</b>
+                        Reading <b>{rue.scale.reading ?? `<${minScale()}`}</b>
+                        {getLevel() !== 'b1' && (
+                          <>
+                            , Use of English <b>{rue.scale.useOfEnglish ?? `<${minScale()}`}</b>
+                          </>
+                        )}
                       </p>
                     )}
                   </Link>
                   <Link to={`/simulacro/${n}/writing`} className="block rounded-md border border-line p-4 hover:border-ink transition-colors">
                     <p className="font-bold">Writing</p>
-                    <p className="text-sm text-ink-3">{getLevel() === 'c1' ? '1 h 30 min, 2 textos' : '1 h 20 min, 2 textos'}</p>
+                    <p className="text-sm text-ink-3">{paperInfo().writingTime}</p>
                     {wr && (
                       <p className="mt-2 text-sm tabular-nums">
                         Writing <b>{wr.scale.writing ?? `<${minScale()}`}</b>
@@ -65,7 +88,12 @@ export function MockHome() {
 
         <aside className="text-[0.95rem] leading-relaxed text-ink-2 space-y-3">
           <h2 className="font-bold text-ink">Cómo se calcula la nota</h2>
-          {getLevel() === 'c1' ? (
+          {getLevel() === 'b1' ? (
+            <p>
+              Usamos las tablas de conversión que publica Cambridge para B1 Preliminary. Por ejemplo, 23 de 32 puntos en Reading
+              equivalen a 140, el mínimo para aprobar el B1.
+            </p>
+          ) : getLevel() === 'c1' ? (
             <p>
               Usamos las tablas de conversión que publica Cambridge para C1 Advanced. Por ejemplo, 32 de 50 puntos en Reading equivalen
               a 180, el mínimo para aprobar el C1.
@@ -78,9 +106,11 @@ export function MockHome() {
           )}
           <p>Es una estimación: la nota real depende de cada convocatoria. En Writing sale de tu propia revisión.</p>
           <p className="text-sm text-ink-3">
-            {getLevel() === 'c1'
-              ? '160–179 nivel B2, 180–192 Grade C, 193–199 Grade B, 200–210 Grade A (C2).'
-              : '160–172 Grade C, 173–179 Grade B, 180–190 Grade A (C1).'}
+            {getLevel() === 'b1'
+              ? '120–139 nivel A2, 140–152 Grade C, 153–159 Grade B, 160–170 Grade A (B2).'
+              : getLevel() === 'c1'
+                ? '160–179 nivel B2, 180–192 Grade C, 193–199 Grade B, 200–210 Grade A (C2).'
+                : '160–172 Grade C, 173–179 Grade B, 180–190 Grade A (C1).'}
           </p>
         </aside>
       </div>
@@ -161,15 +191,21 @@ function MockRueRunner({ n }: { n: number }) {
     summary = (
       <section className="mb-10">
         <h2 className="text-xl font-bold mb-3">Resultado estimado</h2>
-        <Panel className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-line">
-          <ScaleCard title={getLevel() === 'c1' ? 'Reading (Parts 1, 5, 6, 7 y 8)' : 'Reading (Parts 1, 5, 6 y 7)'} raw={raw.reading} max={maxRaw().reading} scale={toScale(raw.reading, scalePoints().reading)} />
-          <ScaleCard
-            title="Use of English (Parts 2, 3 y 4)"
-            raw={raw.useOfEnglish}
-            max={maxRaw().useOfEnglish}
-            scale={toScale(raw.useOfEnglish, scalePoints().useOfEnglish)}
-          />
-        </Panel>
+        {getLevel() === 'b1' ? (
+          <Panel className="max-w-md">
+            <ScaleCard title="Reading (Parts 1–6)" raw={raw.reading} max={maxRaw().reading} scale={toScale(raw.reading, scalePoints().reading)} />
+          </Panel>
+        ) : (
+          <Panel className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-line">
+            <ScaleCard title={getLevel() === 'c1' ? 'Reading (Parts 1, 5, 6, 7 y 8)' : 'Reading (Parts 1, 5, 6 y 7)'} raw={raw.reading} max={maxRaw().reading} scale={toScale(raw.reading, scalePoints().reading)} />
+            <ScaleCard
+              title="Use of English (Parts 2, 3 y 4)"
+              raw={raw.useOfEnglish}
+              max={maxRaw().useOfEnglish}
+              scale={toScale(raw.useOfEnglish, scalePoints().useOfEnglish)}
+            />
+          </Panel>
+        )}
         <Panel className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -197,10 +233,14 @@ function MockRueRunner({ n }: { n: number }) {
           </table>
         </Panel>
         <p className="mt-3 text-sm text-ink-3 max-w-3xl">
-          {getLevel() === 'c1'
-            ? 'Como en el examen, las Parts 1, 2, 3 y 8 valen 1 punto por pregunta y las Parts 4, 5, 6 y 7 valen 2.'
-            : 'Como en el examen, las Parts 1, 2, 3 y 7 valen 1 punto por pregunta y las Parts 4, 5 y 6 valen 2.'} En la Part 4 el examen
-          real da 1 punto a las respuestas a medias; aquí cuenta entera o nada. Abajo puedes revisar cada parte con sus explicaciones.
+          {getLevel() === 'b1'
+            ? 'Como en el examen, cada pregunta vale 1 punto (32 en total).'
+            : `${
+                getLevel() === 'c1'
+                  ? 'Como en el examen, las Parts 1, 2, 3 y 8 valen 1 punto por pregunta y las Parts 4, 5, 6 y 7 valen 2.'
+                  : 'Como en el examen, las Parts 1, 2, 3 y 7 valen 1 punto por pregunta y las Parts 4, 5 y 6 valen 2.'
+              } En la Part 4 el examen real da 1 punto a las respuestas a medias; aquí cuenta entera o nada.`}{' '}
+          Abajo puedes revisar cada parte con sus explicaciones.
         </p>
       </section>
     )
@@ -211,7 +251,7 @@ function MockRueRunner({ n }: { n: number }) {
       <BackLink to="/simulacro" label="Simulacros" />
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[1.75rem] sm:text-[2rem] leading-tight font-bold tracking-[-0.02em]">
-          Simulacro {n}: Reading &amp; Use of English
+          Simulacro {n}: {paperInfo().rueName}
         </h1>
         {!results && <TimerBadge left={left} total={total} />}
       </header>
@@ -365,10 +405,16 @@ function MockWritingRunner({ n }: { n: number }) {
 
       <section className="max-w-4xl">
         <h2 className="text-lg font-bold mb-3">
-          <span className="text-print">Part 1</span> Essay, obligatorio
+          <span className="text-print">Part 1</span> {paperInfo().part1}, obligatorio
         </h2>
         <PromptBox task={essay.task} />
-        <WritingArea value={t1} onChange={setT1} disabled={phase !== 'writing'} placeholder="Write your essay here" className="mt-5 !min-h-[18rem]" />
+        <WritingArea
+          value={t1}
+          onChange={setT1}
+          disabled={phase !== 'writing'}
+          placeholder={`Write your ${paperInfo().part1.toLowerCase()} here`}
+          className="mt-5 !min-h-[18rem]"
+        />
         <div className="mt-2">
           <WordCounter words={countWords(t1)} />
         </div>
@@ -378,7 +424,7 @@ function MockWritingRunner({ n }: { n: number }) {
         <h2 className="text-lg font-bold mb-3">
           <span className="text-print">Part 2</span> Elige una tarea
         </h2>
-        <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
+        <div className={`grid gap-2 ${options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`} role="radiogroup">
           {options.map((o, i) => (
             <button
               key={i}
@@ -411,7 +457,7 @@ function MockWritingRunner({ n }: { n: number }) {
             Puntúa cada texto de 0 a 5 en los cuatro criterios de Cambridge, siendo exigente. Si puedes, pide a otra persona que lo
             haga con estos mismos criterios.
           </p>
-          {['Part 1: Essay', `Part 2: ${chosen?.part.name ?? 'sin elegir'}`].map((title, t) => (
+          {[`Part 1: ${paperInfo().part1}`, `Part 2: ${chosen?.part.name ?? 'sin elegir'}`].map((title, t) => (
             <Panel key={t} className="mb-4 p-4 sm:p-5">
               <p className="font-bold mb-3">{title}</p>
               <div className="grid sm:grid-cols-2 gap-3">

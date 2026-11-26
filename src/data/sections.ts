@@ -1,6 +1,7 @@
 import type { PartInfo, SectionInfo } from '../types'
 import { getLevel } from '../lib/level'
 import { c1Sections } from './c1/sections'
+import { b1Sections } from './b1/sections'
 import { part1Exercises } from './uoe/part1'
 import { part1ExercisesB } from './uoe/part1b'
 import { part1ExercisesC } from './uoe/part1c'
@@ -350,8 +351,16 @@ export const sections: SectionInfo[] = [
 ]
 
 /** Secciones del nivel activo (B2 o C1). */
+/** Dónde empezar a practicar: Use of English en B2 y C1; Reading en B1, que no tiene Use of English. */
+export function startLink(): { to: string; label: string } {
+  return currentSections().some((s) => s.slug === 'use-of-english')
+    ? { to: '/s/use-of-english', label: 'Use of English' }
+    : { to: '/s/reading', label: 'Reading' }
+}
+
 export function currentSections(): SectionInfo[] {
-  return getLevel() === 'c1' ? c1Sections : sections
+  const level = getLevel()
+  return level === 'c1' ? c1Sections : level === 'b1' ? b1Sections : sections
 }
 
 export function findSection(slug?: string) {

@@ -160,7 +160,9 @@ function logHistory(id: string, s: number, t: number) {
 }
 
 /** Destreza de un ejercicio según el prefijo de su id. */
-export function skillOf(id: string): 'use-of-english' | 'reading' | 'grammar' | 'vocabulary' | 'writing' | null {
+export function skillOf(rawId: string): 'use-of-english' | 'reading' | 'grammar' | 'vocabulary' | 'writing' | null {
+  // los ids de B1 y C1 llevan delante el nivel (b1-, c1-)
+  const id = rawId.replace(/^(b1|c1)-/, '')
   if (id.startsWith('uoe')) return 'use-of-english'
   if (id.startsWith('rd')) return 'reading'
   if (id.startsWith('gr')) return 'grammar'

@@ -133,11 +133,13 @@ export default function Home() {
   // 4. Un writing si aún no hay ninguno
   const writing = currentSections().find((s) => s.slug === 'writing')
   if (writing && writing.parts.length > 0 && suggestions.length < 3 && !writing.parts.some((p) => p.exercises.some((e) => progress[e.id]))) {
+    // la Part 1 obligatoria es la primera parte de Writing: essay en B2 y C1, email en B1
+    const first = writing.parts[0]
     suggestions.push({
       icon: 'writing',
-      title: 'Writing: tu primer essay',
+      title: `Writing: tu primer ${first.name.toLowerCase()}`,
       why: 'La Part 1 del Writing es obligatoria. Lee la estructura y escribe uno.',
-      to: '/s/writing/essay',
+      to: `/s/writing/${first.slug}`,
     })
   }
 

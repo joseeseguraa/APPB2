@@ -60,12 +60,30 @@ export function rq(question: string, correct: string, distractors: [string, stri
 }
 
 /**
- * Reading Part 6: se escriben las frases en el orden de los huecos (la última es la que sobra)
- * y se barajan como A–G de forma determinista.
+ * Reading Part 6: se escriben las frases en el orden de los huecos (las últimas `extra` son las que sobran)
+ * y se barajan como A–G de forma determinista. En B1 (Part 4) son 5 huecos y sobran 3 (`extra = 3`).
  */
-export function gapped(seed: string, inOrder: string[], explanations: string[]) {
+export function gapped(seed: string, inOrder: string[], explanations: string[], extra = 1) {
   const order = inOrder.map((_, i) => i).sort((a, b) => hash(`${seed}:${inOrder[a]}`) - hash(`${seed}:${inOrder[b]}`))
   const sentences = order.map((i) => inOrder[i])
-  const answers = inOrder.slice(0, inOrder.length - 1).map((_, gap) => order.indexOf(gap))
+  const answers = inOrder.slice(0, inOrder.length - extra).map((_, gap) => order.indexOf(gap))
   return { sentences, answers, explanations }
+}
+
+/**
+ * B1 Reading Part 1: un texto corto (aviso, nota, mensaje) con 3 opciones; la pregunta es opcional
+ * (en el examen casi siempre se elige la opción que dice lo mismo que el texto).
+ * Respuesta correcta primero; se barajan las opciones de forma determinista.
+ */
+export function notice(noticeType: string, text: string, correct: string, distractors: [string, string], explanation: string, question = '') {
+  const all = [correct, ...distractors]
+  const order = all.map((_, i) => i).sort((a, b) => hash(`${text}:${all[a]}`) - hash(`${text}:${all[b]}`))
+  return {
+    question,
+    noticeType,
+    notice: text,
+    options: order.map((i) => all[i]) as [string, string, string],
+    answer: order.indexOf(0),
+    explanation,
+  }
 }

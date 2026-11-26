@@ -1,5 +1,5 @@
-// Nivel activo (B2 First o C1 Advanced). Cada nivel guarda su propio progreso.
-export type Level = 'b2' | 'c1'
+// Nivel activo (B1 Preliminary, B2 First o C1 Advanced). Cada nivel guarda su propio progreso.
+export type Level = 'b1' | 'b2' | 'c1'
 
 const KEY = 'appb2.level.v1'
 
@@ -13,8 +13,8 @@ export function hasChosenLevel(): boolean {
 
 export function getLevel(): Level {
   try {
-    const raw = localStorage.getItem(KEY)
-    return raw === '"c1"' || raw === 'c1' ? 'c1' : 'b2'
+    const raw = (localStorage.getItem(KEY) ?? '').replace(/"/g, '')
+    return raw === 'c1' || raw === 'b1' ? raw : 'b2'
   } catch {
     return 'b2'
   }
@@ -30,7 +30,8 @@ export function setLevel(level: Level): void {
 
 /** Clave de localStorage para el nivel activo. B2 conserva las claves de siempre. */
 export function storageKey(name: string): string {
-  return getLevel() === 'b2' ? `appb2.${name}` : `appb2.c1.${name}`
+  const level = getLevel()
+  return level === 'b2' ? `appb2.${name}` : `appb2.${level}.${name}`
 }
 
 export interface LevelInfo {
@@ -48,6 +49,7 @@ export interface LevelInfo {
 }
 
 export const LEVELS: Record<Level, LevelInfo> = {
+  b1: { level: 'b1', code: 'B1', exam: 'B1 Preliminary', words: [100, 120], kwtWords: [2, 5], readingMinutes: 45, writingMinutes: 45, pass: 140 },
   b2: { level: 'b2', code: 'B2', exam: 'B2 First', words: [140, 190], kwtWords: [2, 5], readingMinutes: 75, writingMinutes: 80, pass: 160 },
   c1: { level: 'c1', code: 'C1', exam: 'C1 Advanced', words: [220, 260], kwtWords: [3, 6], readingMinutes: 90, writingMinutes: 90, pass: 180 },
 }

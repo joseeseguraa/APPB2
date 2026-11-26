@@ -745,7 +745,47 @@ function SplitLayout({ text, children }: { text: ReactNode; children: ReactNode 
   )
 }
 
-function ReadingMc({ ex, answers, results, onChange, disabled }: PartProps<ReadingMcExercise>) {
+/** B1 Part 1: cada pregunta tiene su propio texto corto (aviso, nota, mensaje). */
+function Notices({ ex, answers, results, onChange, disabled }: PartProps<ReadingMcExercise>) {
+  return (
+    <>
+      <p className="text-sm text-ink-2 mb-3">Lee cada texto y elige la opción que dice lo mismo que el texto.</p>
+      <Panel className="divide-y divide-line">
+        {ex.questions.map((q, i) => (
+          <QuestionRow key={i} n={i + 1}>
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+              <figure className="rounded-md border-2 border-line-strong bg-bg/50 px-4 py-3">
+                {q.noticeType && <figcaption className="text-xs font-semibold text-ink-3 mb-1.5">{q.noticeType}</figcaption>}
+                <p className="passage whitespace-pre-line !text-[1.02rem] leading-relaxed">{q.notice}</p>
+              </figure>
+              <div>
+                {q.question && <p className="font-semibold leading-snug mb-2">{q.question}</p>}
+                <div className="grid gap-0.5">
+                  {q.options.map((opt, j) => (
+                    <OptionButton
+                      key={j}
+                      block
+                      letter={LETTERS[j]}
+                      label={opt}
+                      state={markFor(j, answers[i], q.answer, !!results)}
+                      onClick={() => onChange(i, String(j))}
+                      disabled={disabled}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+            {results && <Feedback ex={ex} i={i} value={answers[i]} ok={results[i]} />}
+          </QuestionRow>
+        ))}
+      </Panel>
+    </>
+  )
+}
+
+function ReadingMc(props: PartProps<ReadingMcExercise>) {
+  const { ex, answers, results, onChange, disabled } = props
+  if (ex.questions[0]?.notice) return <Notices {...props} />
   return (
     <>
       <p className="text-sm text-ink-2 mb-3">Lee el texto y elige la mejor respuesta para cada pregunta.</p>
@@ -779,10 +819,13 @@ function ReadingMc({ ex, answers, results, onChange, disabled }: PartProps<Readi
 function GappedText({ ex, answers, results, onChange, disabled }: PartProps<GappedTextExercise>) {
   const used = new Set(answers.filter((a) => a !== ''))
   const paragraphs = ex.text.split(/\n\s*\n/)
+  const extra = ex.sentences.length - ex.answers.length
+  const para = ex.unit === 'paragraph'
+  const leftover = extra === 1 ? `sobra ${para ? 'uno' : 'una'}` : `sobran ${extra}`
   return (
     <>
       <p className="text-sm text-ink-2 mb-3">
-        Faltan {ex.answers.length} {ex.unit === 'paragraph' ? 'párrafos' : 'frases'}. Elige {ex.unit === 'paragraph' ? 'el que encaja' : 'la que encaja'} en cada hueco; sobra {ex.unit === 'paragraph' ? 'uno' : 'una'}.
+        Faltan {ex.answers.length} {para ? 'párrafos' : 'frases'}. Elige {para ? 'el que encaja' : 'la que encaja'} en cada hueco; {leftover}.
       </p>
       <SplitLayout
         text={paragraphs.map((p, k) => (

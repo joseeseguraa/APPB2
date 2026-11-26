@@ -23,6 +23,9 @@ const C1_RUE_PARTS: [section: string, part: string, skill: MockPart['skill']][] 
   ['reading', 'part-8', 'reading'],
 ]
 
+/** B1 Preliminary: Reading de 6 partes, todas cuentan para Reading. */
+const B1_READING_PARTS: [section: string, part: string, skill: MockPart['skill']][] = [1, 2, 3, 4, 5, 6].map((n) => ['reading', `part-${n}`, 'reading'])
+
 const RUE_PARTS: [section: string, part: string, skill: MockPart['skill']][] = [
   ['use-of-english', 'part-1', 'reading'],
   ['use-of-english', 'part-2', 'useOfEnglish'],
@@ -35,7 +38,8 @@ const RUE_PARTS: [section: string, part: string, skill: MockPart['skill']][] = [
 
 /** Reading & Use of English del simulacro n (1..3): un ejercicio de cada parte. */
 export function mockRue(n: number): MockPart[] {
-  return (getLevel() === 'c1' ? C1_RUE_PARTS : RUE_PARTS).map(([s, p, skill], i) => {
+  const level = getLevel()
+  return (level === 'c1' ? C1_RUE_PARTS : level === 'b1' ? B1_READING_PARTS : RUE_PARTS).map(([s, p, skill], i) => {
     const part = findPart(s, p)!
     return { label: `Part ${i + 1}`, part, ex: part.exercises[(n - 1) % part.exercises.length], skill }
   })
@@ -54,13 +58,17 @@ const C1_PART2_TYPES: string[][] = [
   ['proposal', 'review', 'report'],
 ]
 
-/** Writing del simulacro n: essay obligatorio + 3 opciones de Part 2. */
+/** B1: Part 2 a elegir entre article y story. */
+const B1_PART2_TYPES: string[][] = [['article', 'story']]
+
+/** Writing del simulacro n: Part 1 obligatoria (essay en B2 y C1, email en B1) + opciones de Part 2. */
 export function mockWriting(n: number): { essay: { part: PartInfo; task: WritingTask }; options: { part: PartInfo; task: WritingTask }[] } {
   const writing = findSection('writing')!
   const get = (slug: string) => {
     const part = writing.parts.find((p) => p.slug === slug)!
     return { part, task: part.exercises[(n - 1) % part.exercises.length] as WritingTask }
   }
-  const types = getLevel() === 'c1' ? C1_PART2_TYPES : PART2_TYPES
-  return { essay: get('essay'), options: types[(n - 1) % types.length].map(get) }
+  const level = getLevel()
+  const types = level === 'c1' ? C1_PART2_TYPES : level === 'b1' ? B1_PART2_TYPES : PART2_TYPES
+  return { essay: get(level === 'b1' ? 'email' : 'essay'), options: types[(n - 1) % types.length].map(get) }
 }
