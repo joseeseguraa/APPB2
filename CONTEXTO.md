@@ -171,7 +171,7 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
 - [ ] **F9 – Extras:** más contenido (hecho en parte el 18-nov: UoE 10 por parte, Reading 6 por parte, Grammar 12 temas, Vocabulary 10 temas), corrección con IA, repetición espaciada
 
 ## 5. Estado actual
-- **Fase:** B1, B2 y C1 completos (salvo Speaking, Listening y ranking, aplazados). F17 (B1) hecho. Siguiente: lo que pida José. **Pendiente:** el commit de F17 se hizo el 26-nov pero no se pudo subir desde esa sesión (sin permiso de push al repo); José lo sube con el parche o en la siguiente sesión con acceso.
+- **Fase:** B1, B2 y C1 completos (salvo Speaking, Listening y ranking, aplazados). F17 (B1) hecho. Siguiente: lo que pida José.
 - **Contenido actual:** 197 ejercicios o tareas: UoE 54 (13 en las Parts 1–3 y 15 en la Part 4), Reading 24 (8 por parte), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 24 (los 6 tipos del B2 First adulto). Además, 6 simulacros y 212 tarjetas en 7 mazos.
 - **Contenido B1:** 158 ejercicios o tareas: Reading 48 (8 por parte, 6 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 14. 6 simulacros y 190 tarjetas en 7 mazos.
 - **Contenido C1:** 202 ejercicios o tareas: UoE 54, Reading 32 (8 por parte, 4 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 20 (los 5 tipos del C1). 6 simulacros y 210 tarjetas en 7 mazos.
