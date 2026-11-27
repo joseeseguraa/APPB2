@@ -39,6 +39,7 @@ const RUE_PARTS: [section: string, part: string, skill: MockPart['skill']][] = [
 /** Reading & Use of English del simulacro n (1..3): un ejercicio de cada parte. */
 export function mockRue(n: number): MockPart[] {
   const level = getLevel()
+  // C2 tiene las mismas 7 partes que B2 (P1 y P5–7 Reading; P2–4 Use of English)
   return (level === 'c1' ? C1_RUE_PARTS : level === 'b1' ? B1_READING_PARTS : RUE_PARTS).map(([s, p, skill], i) => {
     const part = findPart(s, p)!
     return { label: `Part ${i + 1}`, part, ex: part.exercises[(n - 1) % part.exercises.length], skill }
@@ -58,6 +59,14 @@ const C1_PART2_TYPES: string[][] = [
   ['proposal', 'review', 'report'],
 ]
 
+/** C2: Part 2 a elegir entre 3 de article, letter, report y review. */
+const C2_PART2_TYPES: string[][] = [
+  ['article', 'letter', 'review'],
+  ['letter', 'report', 'review'],
+  ['article', 'report', 'letter'],
+  ['review', 'article', 'report'],
+]
+
 /** B1: Part 2 a elegir entre article y story. */
 const B1_PART2_TYPES: string[][] = [['article', 'story']]
 
@@ -69,6 +78,6 @@ export function mockWriting(n: number): { essay: { part: PartInfo; task: Writing
     return { part, task: part.exercises[(n - 1) % part.exercises.length] as WritingTask }
   }
   const level = getLevel()
-  const types = level === 'c1' ? C1_PART2_TYPES : level === 'b1' ? B1_PART2_TYPES : PART2_TYPES
+  const types = level === 'c1' ? C1_PART2_TYPES : level === 'c2' ? C2_PART2_TYPES : level === 'b1' ? B1_PART2_TYPES : PART2_TYPES
   return { essay: get(level === 'b1' ? 'email' : 'essay'), options: types[(n - 1) % types.length].map(get) }
 }

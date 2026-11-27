@@ -1,4 +1,4 @@
-import { levelInfo } from '../lib/level'
+import { levelInfo, partWords } from '../lib/level'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { PartInfo, WritingTask } from '../types'
@@ -114,7 +114,7 @@ export default function WritingRunner({ task, part, mode, partUrl, nextUrl }: Pr
   }
   const copyForAi = async () => {
     try {
-      await navigator.clipboard.writeText(aiPrompt(part.name, task, text))
+      await navigator.clipboard.writeText(aiPrompt(part.name, task, text, partWords(part)))
       setCopiedAi(true)
       setTimeout(() => setCopiedAi(false), 2500)
     } catch {
@@ -143,7 +143,7 @@ export default function WritingRunner({ task, part, mode, partUrl, nextUrl }: Pr
           <div className="mt-6">
             <WritingArea value={text} onChange={setText} disabled={phase === 'review' && mode === 'exam'} />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <WordCounter words={words} />
+              <WordCounter words={words} min={partWords(part)[0]} max={partWords(part)[1]} />
               <span className="text-xs text-ink-3">El borrador se guarda solo en este navegador.</span>
             </div>
           </div>
@@ -249,7 +249,7 @@ export default function WritingRunner({ task, part, mode, partUrl, nextUrl }: Pr
 }
 
 /** Instrucciones para que una IA corrija el texto con los criterios de Cambridge. */
-export function aiPrompt(typeName: string, task: Pick<WritingTask, 'prompt' | 'notes'>, text: string): string {
+export function aiPrompt(typeName: string, task: Pick<WritingTask, 'prompt' | 'notes'>, text: string, words: [number, number] = levelInfo().words): string {
   const notes = task.notes ? `\nNotes: ${task.notes.map((n, i) => `${i + 1}. ${n}`).join('  ')}` : ''
   return `Actúa como examinador del Cambridge ${levelInfo().exam}. Corrige este ${typeName.toLowerCase()} de la prueba de Writing.
 
@@ -263,5 +263,5 @@ Responde en español y con este formato:
 1. Nota de 0 a 5 en cada criterio oficial (Content, Communicative Achievement, Organisation, Language), con una frase que la justifique, y el total sobre 20.
 2. Los errores de gramática y vocabulario: la frase original, la corrección y una breve explicación.
 3. Tres consejos concretos para subir la nota.
-4. Una versión mejorada de mi texto, de nivel ${levelInfo().code} alto, entre ${levelInfo().words[0]} y ${levelInfo().words[1]} palabras.`
+4. Una versión mejorada de mi texto, de nivel ${levelInfo().code} alto, entre ${words[0]} y ${words[1]} palabras.`
 }

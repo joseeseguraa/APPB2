@@ -1,4 +1,4 @@
-# CONTEXTO — App de preparación Cambridge (B1 Preliminary, B2 First y C1 Advanced)
+# CONTEXTO — App de preparación Cambridge (B1 Preliminary, B2 First, C1 Advanced y C2 Proficiency)
 
 > Documento vivo. Claude lo lee al empezar cada sesión y lo actualiza al terminar.
 > Copia espejo en el proyecto de Claude "APP PREPARACIÓN B2".
@@ -88,6 +88,13 @@ src/
 - **Escala B1** (`lib/score.ts`, "B1 Preliminary for exams from 2020"): Reading /32: 5→102, 13→120, 23→140, 29→160, 32→170. Writing /40: 10→102, 16→120, 24→140, 34→160, 40→170. 120–139 A2, 140–152 Grade C, 153–159 Grade B, 160–170 Grade A (B2). Simulacro de B1: Reading (6 partes) y Writing (email + article o story).
 - Regla de contenido: en las explicaciones de opciones que se barajan (mc, ch, rq, notice, gapped) no se citan letras.
 
+## 3d. C2 Proficiency (añadido el 27-nov, a petición de José)
+- **Nivel `c2`** en `lib/level.ts` (claves `appb2.c2.<name>`, ids `c2-`). Part 4 de 3 a 8 palabras, Reading & UoE 90 min, Writing 90 min, aprobado 200.
+- **Palabras de Writing por tipo:** nuevo campo `words` en `PartInfo` y helper `partWords(part)` en `lib/level.ts`. En C2 el essay es de 240–280 y la Part 2 de 280–320. Lo usan el contador, el simulacro, el texto para la IA y el test de los modelos.
+- **Formato (verificado en cambridgeenglish.org, nov-2026):** Reading & Use of English 1 h 30, 7 partes, 53 preguntas: P1 MC cloze (8), P2 open cloze (8), P3 word formation (8), P4 KWT (6, 3–8 palabras, hasta 2 puntos), P5 MC (6, 2 puntos), P6 gapped text de párrafos (7, 2 puntos; 8 párrafos, sobra uno), P7 multiple matching (10). P1 y P5–7 = Reading (/44); P2–4 = Use of English (/28). Writing 1 h 30: P1 essay obligatorio que resume y valora dos textos (240–280), P2 article, letter, report o review (280–320). Listening ~40 min, 4 partes, 30 preguntas. Speaking 16 min, 3 partes. No hay libro de lectura obligatoria.
+- **Contenido:** `src/data/c2/` (sections.ts, uoe/part1..4.ts, reading/part5..7[b].ts, writing/essay.ts y part2.ts, grammar/g1..3.ts, vocabulary/v1..3.ts, flashcards.ts). Las secciones y los simulacros usan las mismas 7 partes que B2 (`RUE_PARTS`); Part 2 del Writing con `C2_PART2_TYPES`.
+- **Escala C2** (`lib/score.ts`, "The Cambridge English Scale explained, C2", UCLES 2019): Reading /44: 14→162, 22→180, 28→200, 36→220, 44→230. UoE /28: 9→162, 13→180, 17→200, 22→220, 28→230. Writing /40: 10→162, 16→180, 24→200, 34→220, 40→230. 180–199 nivel C1, 200–212 Grade C, 213–219 Grade B, 220–230 Grade A.
+
 ## 3b. Sistema visual (rediseño del 14-nov-2026)
 Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como las casillas ovaladas impresas que se rellenan a lápiz.
 - **Colores** (`src/index.css`, `@theme`):
@@ -161,6 +168,7 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
   - En las preguntas sueltas (reto, práctica a medida y Mis errores), al corregir se puede abrir la teoría del tema o la guía de la parte sin salir de la sesión (`components/TheoryView.tsx`, compartido con `PartPage`).
   - En el reto y la práctica a medida, botón "Guardar en Mis errores" para las preguntas acertadas sin estar seguro.
 - [x] **F17 – B1 Preliminary** (26-nov): nivel nuevo con formato, guías, estrategia, simulacros y tarjetas. Reading 48 ejercicios (8 por parte), Writing 14 tareas (email 6, article 4, story 4, con teoría y modelo), Grammar 16 temas y Vocabulary 16 temas con 3 ejercicios cada uno (96), 190 tarjetas en 7 mazos.
+- [x] **F18 – C2 Proficiency** (27-nov): nivel nuevo con formato, guías, estrategia, simulacros y tarjetas. Reading & UoE 42 ejercicios (6 por parte), Writing 22 tareas (essay 6; article, letter, report y review 4 cada uno, con teoría y modelo), Grammar 12 temas y Vocabulary 12 temas con 3 ejercicios cada uno (72), 175 tarjetas en 6 mazos.
 - [ ] **F11 – Ranking entre amigos** (al final, a petición de José). Hablado el 19-nov, sin decidir todavía:
   - Problema: hoy todo va en el navegador, así que la misma persona en dos dispositivos cuenta como dos.
   - Opciones: solo ranking sin cuentas (duplicados), código personal para enlazar dispositivos, o iniciar sesión con Google o enlace al email.
@@ -171,9 +179,10 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
 - [ ] **F9 – Extras:** más contenido (hecho en parte el 18-nov: UoE 10 por parte, Reading 6 por parte, Grammar 12 temas, Vocabulary 10 temas), corrección con IA, repetición espaciada
 
 ## 5. Estado actual
-- **Fase:** B1, B2 y C1 completos (salvo Speaking, Listening y ranking, aplazados). F17 (B1) hecho. Siguiente: lo que pida José.
+- **Fase:** B1, B2, C1 y C2 completos (salvo Speaking, Listening y ranking, aplazados). F18 (C2) hecho. Siguiente: lo que pida José; el C2 tiene menos ejercicios que B2 y C1 y se puede ampliar.
 - **Contenido actual:** 197 ejercicios o tareas: UoE 54 (13 en las Parts 1–3 y 15 en la Part 4), Reading 24 (8 por parte), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 24 (los 6 tipos del B2 First adulto). Además, 6 simulacros y 212 tarjetas en 7 mazos.
 - **Contenido B1:** 158 ejercicios o tareas: Reading 48 (8 por parte, 6 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 14. 6 simulacros y 190 tarjetas en 7 mazos.
+- **Contenido C2:** 136 ejercicios o tareas: UoE 24 (6 por parte), Reading 18 (6 por parte), Grammar 36 (12 temas), Vocabulary 36 (12 temas) y Writing 22. 6 simulacros y 175 tarjetas en 6 mazos.
 - **Contenido C1:** 202 ejercicios o tareas: UoE 54, Reading 32 (8 por parte, 4 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 20 (los 5 tipos del C1). 6 simulacros y 210 tarjetas en 7 mazos.
 - **Preferencia (18-nov):** nada de logros, compartir resultados ni funciones de "enganche". Solo cosas que ayuden a aprender.
 - **Preferencias de José (18-nov):** sin plan de estudio ni cuenta atrás de examen. En Writing basta con tener todos los tipos (en B2 la "story" solo existe en B2 First for Schools, así que no se incluye; en B1 Preliminary sí es una opción de la Part 2 y está incluida).
@@ -202,6 +211,7 @@ Inspirado en la **hoja de respuestas de Cambridge**. Las opciones se ven como la
 | 2026-11-19 | Conversación sobre el ranking: dispositivos, alojamiento en GitHub Pages + Supabase y acceso solo con invitación (sin código) | José decide si se hace y qué cuenta en el ranking |
 | 2026-11-19 | F16: práctica a medida, enlace desde los puntos débiles, teoría dentro de las sesiones de preguntas y guardar acertadas en Mis errores (B2 y C1). 870 tests. Revisado en el navegador en escritorio y móvil | Más mejoras para aprender o lo que pida José (ranking aplazado) |
 | 2026-11-26 | F17: B1 Preliminary completo (formato, Reading 6 partes, Writing email/article/story, Grammar, Vocabulary, tarjetas, estrategia y simulacros). 1214 tests. Revisado en el navegador en escritorio y móvil | Más contenido para B1 o lo que pida José |
+| 2026-11-27 | F18: C2 Proficiency (formato, Reading & UoE 7 partes, Writing essay + 4 tipos con palabras propias, Grammar, Vocabulary, tarjetas, estrategia y simulacros). 1501 tests. Revisado en el navegador en escritorio y móvil | Ampliar C2 o lo que pida José |
 
 ## 7. Comandos
 ```

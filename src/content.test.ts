@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sections } from './data/sections'
 import { c1Sections } from './data/c1/sections'
 import { b1Sections } from './data/b1/sections'
+import { c2Sections } from './data/c2/sections'
 import { LEVELS, type Level } from './lib/level'
 import { containsKeyword, countKwtWords, isCorrect, normalize } from './lib/answers'
 import { checkAll, parseErrorSentence, questionCount, splitGaps } from './lib/exercise'
@@ -12,6 +13,7 @@ const byLevel: { level: Level; list: typeof sections }[] = [
   { level: 'b1', list: b1Sections },
   { level: 'b2', list: sections },
   { level: 'c1', list: c1Sections },
+  { level: 'c2', list: c2Sections },
 ]
 const allParts = byLevel.flatMap(({ level, list }) => list.flatMap((s) => s.parts.map((p) => ({ s, p, level }))))
 const allExercises = allParts.flatMap(({ p }) => p.exercises)
@@ -208,8 +210,9 @@ describe('contenido', () => {
       const lines = p.model.text.split('\n')
       // los informes y reseñas tienen título y encabezados: Cambridge cuenta todo, pero damos margen
       const words = countWords(p.model.text)
-      expect(words, `${p.slug}: ${words}`).toBeGreaterThanOrEqual(LEVELS[level].words[0])
-      expect(words, `${p.slug}: ${words}`).toBeLessThanOrEqual(LEVELS[level].words[1])
+      const [wmin, wmax] = p.words ?? LEVELS[level].words
+      expect(words, `${p.slug}: ${words}`).toBeGreaterThanOrEqual(wmin)
+      expect(words, `${p.slug}: ${words}`).toBeLessThanOrEqual(wmax)
       expect(lines.length).toBeGreaterThan(3)
     }
   })

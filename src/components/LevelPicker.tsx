@@ -5,6 +5,7 @@ const ABOUT: Record<Level, { title: string; text: string }> = {
   b1: { title: 'B1 Preliminary', text: 'Nivel intermedio. Reading en 6 partes, email y article o story de unas 100 palabras.' },
   b2: { title: 'B2 First', text: 'Nivel intermedio alto. Reading & Use of English en 7 partes, textos de 140–190 palabras.' },
   c1: { title: 'C1 Advanced', text: 'Nivel avanzado. Reading & Use of English en 8 partes, textos de 220–260 palabras.' },
+  c2: { title: 'C2 Proficiency', text: 'Nivel de maestría. Reading & Use of English en 7 partes, essay de 240–280 y textos de 280–320 palabras.' },
 }
 
 /** Cambia de nivel y vuelve al inicio. Se recarga para que todo lea el progreso del nivel nuevo. */

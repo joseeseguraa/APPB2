@@ -1,4 +1,4 @@
-import { getLevel, levelInfo } from '../lib/level'
+import { getLevel, levelInfo, partWords } from '../lib/level'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { MOCK_COUNT, mockRue, mockWriting } from '../data/mocks'
@@ -29,8 +29,8 @@ function paperInfo() {
     }
   return {
     rueName: 'Reading & Use of English',
-    rueTime: level === 'c1' ? '1 h 30 min, 56 preguntas' : '1 h 15 min, 52 preguntas',
-    writingTime: level === 'c1' ? '1 h 30 min, 2 textos' : '1 h 20 min, 2 textos',
+    rueTime: level === 'c1' ? '1 h 30 min, 56 preguntas' : level === 'c2' ? '1 h 30 min, 53 preguntas' : '1 h 15 min, 52 preguntas',
+    writingTime: level === 'c1' || level === 'c2' ? '1 h 30 min, 2 textos' : '1 h 20 min, 2 textos',
     part1: 'Essay',
   }
 }
@@ -93,6 +93,11 @@ export function MockHome() {
               Usamos las tablas de conversión que publica Cambridge para B1 Preliminary. Por ejemplo, 23 de 32 puntos en Reading
               equivalen a 140, el mínimo para aprobar el B1.
             </p>
+          ) : getLevel() === 'c2' ? (
+            <p>
+              Usamos las tablas de conversión que publica Cambridge para C2 Proficiency. Por ejemplo, 28 de 44 puntos en Reading
+              equivalen a 200, el mínimo para aprobar el C2.
+            </p>
           ) : getLevel() === 'c1' ? (
             <p>
               Usamos las tablas de conversión que publica Cambridge para C1 Advanced. Por ejemplo, 32 de 50 puntos en Reading equivalen
@@ -108,7 +113,9 @@ export function MockHome() {
           <p className="text-sm text-ink-3">
             {getLevel() === 'b1'
               ? '120–139 nivel A2, 140–152 Grade C, 153–159 Grade B, 160–170 Grade A (B2).'
-              : getLevel() === 'c1'
+              : getLevel() === 'c2'
+                ? '180–199 nivel C1, 200–212 Grade C, 213–219 Grade B, 220–230 Grade A.'
+                : getLevel() === 'c1'
                 ? '160–179 nivel B2, 180–192 Grade C, 193–199 Grade B, 200–210 Grade A (C2).'
                 : '160–172 Grade C, 173–179 Grade B, 180–190 Grade A (C1).'}
           </p>
@@ -416,7 +423,7 @@ function MockWritingRunner({ n }: { n: number }) {
           className="mt-5 !min-h-[18rem]"
         />
         <div className="mt-2">
-          <WordCounter words={countWords(t1)} />
+          <WordCounter words={countWords(t1)} min={partWords(essay.part)[0]} max={partWords(essay.part)[1]} />
         </div>
       </section>
 
@@ -444,7 +451,7 @@ function MockWritingRunner({ n }: { n: number }) {
             <PromptBox task={chosen.task} />
             <WritingArea value={t2} onChange={setT2} disabled={phase !== 'writing'} placeholder="Write your answer here" className="mt-5 !min-h-[18rem]" />
             <div className="mt-2">
-              <WordCounter words={countWords(t2)} />
+              <WordCounter words={countWords(t2)} min={partWords(chosen?.part)[0]} max={partWords(chosen?.part)[1]} />
             </div>
           </div>
         )}

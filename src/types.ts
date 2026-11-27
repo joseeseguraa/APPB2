@@ -253,6 +253,8 @@ export interface PartInfo {
   /** writing: modelo comentado y checklist de autoevaluación */
   model?: WritingModel
   checklist?: string[]
+  /** writing: palabras de este tipo de texto si no son las del nivel (C2: essay 240–280, Part 2 280–320) */
+  words?: [number, number]
   exercises: Exercise[]
 }
 

@@ -111,7 +111,7 @@ const C1_SOON = new Set<string>([])
 
 function isSoon(it: NavItem) {
   if (it.soon) return true
-  if (getLevel() !== 'c1') return false
+  if (getLevel() !== 'c1' && getLevel() !== 'c2') return false
   if (C1_SOON.has(it.to)) return true
   if (it.to.startsWith('/s/')) return !currentSections().find((s) => `/s/${s.slug}` === it.to)?.available
   return false

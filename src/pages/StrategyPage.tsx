@@ -294,12 +294,102 @@ const B1_GENERAL = [
   'Si una pregunta te atasca, márcala y sigue. Vuelve a ella al final.',
 ]
 
+const C2_READING: Tip[] = [
+  {
+    part: 'Part 1, Multiple-choice cloze',
+    to: '/s/use-of-english/part-1',
+    minutes: '8 min',
+    steps: [
+      'Lee el texto entero: en C2 el contexto decide entre palabras casi sinónimas.',
+      'Fíjate en lo que va detrás del hueco: preposiciones, "that", "to" o un sustantivo concreto que exige una colocación.',
+      'Piensa en expresiones idiomáticas y colocaciones fijas (a foregone conclusion, to all intents and purposes).',
+    ],
+    trap: 'Las cuatro opciones suelen significar casi lo mismo; solo una forma la combinación correcta.',
+  },
+  {
+    part: 'Part 2, Open cloze',
+    to: '/s/use-of-english/part-2',
+    minutes: '8 min',
+    steps: [
+      'Busca estructuras: inversión (Not only…), comparativas (the more…, the more…), conectores (notwithstanding, whereby).',
+      'Mira si falta parte de una expresión fija: by no means, in so far as, for all that.',
+      'Una sola palabra y bien escrita.',
+    ],
+    trap: 'Pensar en vocabulario cuando falta una palabra gramatical.',
+  },
+  {
+    part: 'Part 3, Word formation',
+    to: '/s/use-of-english/part-3',
+    minutes: '8 min',
+    steps: [
+      'Decide la categoría y el sentido (¿positivo o negativo?, ¿singular o plural?).',
+      'En C2 a menudo hay que hacer dos o tres cambios a la vez: prefijo + sufijo + plural (un-question-ably).',
+      'Comprueba la ortografía: doble consonante, -able/-ible, cambios de raíz (deep → depth).',
+    ],
+    trap: 'Olvidar el prefijo negativo o el plural que pide el contexto.',
+  },
+  {
+    part: 'Part 4, Key word transformation',
+    to: '/s/use-of-english/part-4',
+    minutes: '12 min',
+    steps: [
+      'Entre 3 y 8 palabras, con la palabra clave sin cambiarla.',
+      'Suelen poner a prueba expresiones idiomáticas (take something for granted, come as no surprise) y estructuras como la inversión.',
+      'Comprueba que la frase nueva dice exactamente lo mismo y que no has dejado fuera ninguna información.',
+    ],
+    trap: 'Una respuesta que suena bien pero cambia el matiz o el tiempo verbal.',
+  },
+  {
+    part: 'Part 5, Multiple choice',
+    to: '/s/reading/part-5',
+    minutes: '18 min',
+    steps: [
+      'Lee el texto entero antes de las preguntas: suelen ser textos literarios o de opinión con ironía.',
+      'Las preguntas preguntan por actitud, tono, propósito y lo que se insinúa.',
+      'Busca la frase exacta que justifica tu respuesta. Si no la encuentras, la opción es una trampa.',
+    ],
+    trap: 'Opciones que son ciertas en general pero no son lo que dice el autor en ese punto.',
+  },
+  {
+    part: 'Part 6, Gapped text (párrafos)',
+    to: '/s/reading/part-6',
+    minutes: '18 min',
+    steps: [
+      'Lee el texto con los huecos para entender la línea del argumento o de la historia.',
+      'Lee los 8 párrafos (sobra uno) y subraya referencias: nombres, fechas, "this", "such", "the latter", conectores.',
+      'Comprueba cada párrafo con lo que hay antes Y después del hueco.',
+    ],
+    trap: 'Elegir por el tema sin comprobar la referencia del principio y del final del párrafo.',
+  },
+  {
+    part: 'Part 7, Multiple matching',
+    to: '/s/reading/part-7',
+    minutes: '18 min',
+    steps: [
+      'Lee primero las 10 preguntas y subraya la idea clave de cada una.',
+      'Lee los textos uno a uno y anota qué preguntas responde cada uno.',
+      'Las respuestas están parafraseadas: nunca repiten las palabras de la pregunta.',
+    ],
+    trap: 'Dos textos que hablan de lo mismo, pero solo uno dice exactamente lo que pide la pregunta.',
+  },
+]
+
+const C2_WRITING = [
+  'Tienes 1 h 30 min para dos textos: unos 40 minutos para cada uno y 10 para revisar.',
+  'Part 1 (240–280 palabras): lee los dos textos, identifica las dos ideas clave de cada uno, resúmelas CON TUS PALABRAS y valóralas, añadiendo tu opinión.',
+  'En la Part 1 no copies frases de los textos: se penaliza. Parafrasea y conecta las ideas de los dos textos entre sí.',
+  'Part 2 (280–320 palabras): elige el tipo de texto en el que mejor controles el registro (article, letter, report o review).',
+  'En C2 se espera un estilo natural y variado: colocaciones, expresiones idiomáticas bien usadas y estructuras complejas sin errores.',
+  'Planifica antes de escribir: un texto bien organizado con conectores precisos puntúa más que uno largo y desordenado.',
+]
+
 export default function StrategyPage() {
   const level = getLevel()
   const c1 = level === 'c1'
   const b1 = level === 'b1'
-  const reading = b1 ? B1_READING : c1 ? C1_READING : READING
-  const writing = b1 ? B1_WRITING : c1 ? C1_WRITING : WRITING
+  const c2 = level === 'c2'
+  const reading = b1 ? B1_READING : c1 ? C1_READING : c2 ? C2_READING : READING
+  const writing = b1 ? B1_WRITING : c1 ? C1_WRITING : c2 ? C2_WRITING : WRITING
   const general = b1 ? B1_GENERAL : GENERAL
   return (
     <div className="max-w-3xl">
@@ -327,6 +417,8 @@ export default function StrategyPage() {
             ? '45 min para 6 partes. Este reparto suma 45 minutos'
             : c1
               ? '1 h 30 min para 8 partes. Este reparto suma 90 minutos'
+              : c2
+              ? '1 h 30 min para 7 partes. Este reparto suma 90 minutos'
               : '1 h 15 min para 7 partes. Este reparto suma 75 minutos'}
           ; ajústalo a tus puntos fuertes.
         </p>

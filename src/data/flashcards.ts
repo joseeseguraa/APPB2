@@ -1,6 +1,7 @@
 import { getLevel } from '../lib/level'
 import { c1Decks } from './c1/flashcards'
 import { b1Decks } from './b1/flashcards'
+import { c2Decks } from './c2/flashcards'
 // Mazos de tarjetas de vocabulario. Cada tarjeta: término en inglés, significado en español
 // y una frase de ejemplo. Se estudian con repaso espaciado (lib/flashcards.ts).
 
@@ -289,7 +290,7 @@ export const decks: Deck[] = [
 /** Mazos del nivel activo. */
 export function currentDecks(): Deck[] {
   const level = getLevel()
-  return level === 'c1' ? c1Decks : level === 'b1' ? b1Decks : decks
+  return level === 'c1' ? c1Decks : level === 'c2' ? c2Decks : level === 'b1' ? b1Decks : decks
 }
 
 export function findDeck(slug?: string) {

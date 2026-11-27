@@ -2,6 +2,7 @@ import type { PartInfo, SectionInfo } from '../types'
 import { getLevel } from '../lib/level'
 import { c1Sections } from './c1/sections'
 import { b1Sections } from './b1/sections'
+import { c2Sections } from './c2/sections'
 import { part1Exercises } from './uoe/part1'
 import { part1ExercisesB } from './uoe/part1b'
 import { part1ExercisesC } from './uoe/part1c'
@@ -360,7 +361,7 @@ export function startLink(): { to: string; label: string } {
 
 export function currentSections(): SectionInfo[] {
   const level = getLevel()
-  return level === 'c1' ? c1Sections : level === 'b1' ? b1Sections : sections
+  return level === 'c1' ? c1Sections : level === 'c2' ? c2Sections : level === 'b1' ? b1Sections : sections
 }
 
 export function findSection(slug?: string) {

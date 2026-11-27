@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { B1_SCALE_POINTS, gradeFor, SCALE_POINTS, toScale } from './lib/score'
+import { B1_SCALE_POINTS, C2_SCALE_POINTS, gradeFor, SCALE_POINTS, toScale } from './lib/score'
 import { streak } from './lib/progress'
 
 describe('escala Cambridge', () => {
@@ -29,6 +29,16 @@ describe('escala B1 Preliminary', () => {
     expect(toScale(32, B1_SCALE_POINTS.reading)).toBe(170)
     expect(toScale(24, B1_SCALE_POINTS.writing)).toBe(140)
     expect(toScale(4, B1_SCALE_POINTS.reading)).toBeNull()
+  })
+})
+
+describe('escala C2 Proficiency', () => {
+  it('coincide con los puntos oficiales', () => {
+    expect(toScale(28, C2_SCALE_POINTS.reading)).toBe(200)
+    expect(toScale(17, C2_SCALE_POINTS.useOfEnglish)).toBe(200)
+    expect(toScale(24, C2_SCALE_POINTS.writing)).toBe(200)
+    expect(toScale(44, C2_SCALE_POINTS.reading)).toBe(230)
+    expect(toScale(13, C2_SCALE_POINTS.reading)).toBeNull()
   })
 })
 
