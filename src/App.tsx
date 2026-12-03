@@ -13,6 +13,8 @@ import DailyPage from './pages/DailyPage'
 import PracticePage from './pages/PracticePage'
 import { FlashcardsHome, FlashcardsSession } from './pages/FlashcardsPage'
 import ProgressPage from './pages/ProgressPage'
+import PracticeHub from './pages/PracticeHub'
+import ReviewHub from './pages/ReviewHub'
 import { MockHome, MockRue, MockWriting } from './pages/MockPages'
 
 export default function App() {
@@ -23,6 +25,8 @@ export default function App() {
         <Route path="s/:section" element={<SectionPage />} />
         <Route path="s/:section/:part" element={<PartPage />} />
         <Route path="s/:section/:part/:exercise" element={<ExercisePage />} />
+        <Route path="practicar" element={<PracticeHub />} />
+        <Route path="repasar" element={<ReviewHub />} />
         <Route path="examen" element={<ExamPage />} />
         <Route path="estrategia" element={<StrategyPage />} />
         <Route path="buscar" element={<SearchPage />} />

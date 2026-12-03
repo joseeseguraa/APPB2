@@ -266,7 +266,7 @@ function MockRueRunner({ n }: { n: number }) {
       {summary}
 
       {/* Pestañas de partes */}
-      <nav className="sticky top-[4.5rem] lg:top-3 z-20 p-1.5 mb-6 rounded-xl bg-paper/95 backdrop-blur border border-line shadow-[var(--shadow-panel)] flex gap-1 overflow-x-auto" aria-label="Partes">
+      <nav className="sticky top-[4.5rem] z-20 p-1.5 mb-6 rounded-xl bg-paper/95 backdrop-blur border border-line shadow-[var(--shadow-panel)] flex gap-1 overflow-x-auto" aria-label="Partes">
         {parts.map((_, i) => {
           const done = answers[i].filter((x) => x.trim()).length
           const r = results?.[i]

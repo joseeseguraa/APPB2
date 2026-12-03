@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { currentSections } from '../data/sections'
 import { currentDecks } from '../data/flashcards'
 import { PageHeader, Panel } from '../components/ui'
@@ -49,7 +49,13 @@ const SUGGESTIONS = ['used to', 'inversion', 'make', 'although', 'phrasal', 'wis
 
 export default function SearchPage() {
   const index = useMemo(buildIndex, [])
-  const [q, setQ] = useState('')
+  const [params] = useSearchParams()
+  const [q, setQ] = useState(() => params.get('q') ?? '')
+  // La búsqueda de la barra superior llega por ?q=
+  useEffect(() => {
+    const fromUrl = params.get('q')
+    if (fromUrl !== null) setQ(fromUrl)
+  }, [params])
   const query = q.trim()
   const results = useMemo(() => {
     if (query.length < 2) return []

@@ -100,12 +100,20 @@ src/
   - `bg` #F4F6F6 y `paper` #FFF; `ink` #14201F (texto y marcas del alumno), `ink-2` y `ink-3` secundarios.
   - `print` #12606B (petróleo, color de marca): acciones principales, casillas, números de parte y huecos. `print-soft` y `print-deep`.
   - `hl` #FFDD4A (amarillo subrayador) solo para "estás aquí" y "hoy": elemento activo del menú, logo del nivel, día de hoy, reto pendiente, botón "Siguiente ejercicio". `hl-soft` para la tarjeta del simulacro.
-  - `side`, `side-2`, `side-line`, `side-text`, `side-muted`: menú lateral oscuro. `hero`: tarjeta principal del inicio.
+  - `side*` y `hero` quedan definidos pero ya no se usan tras la reorganización (menú lateral claro).
   - `ok`, `bad`, `warn` con sus `-soft`. Modo oscuro con los mismos nombres (`html.dark`).
 - **Fuentes** (autoalojadas con @fontsource): Onest para la interfaz, Bricolage Grotesque para titulares h1/h2 y cifras (clases `font-display` y `.figure`), Newsreader para los textos de examen (`.passage`).
 - **Componentes** (`src/components/ui.tsx`): `btn()` (primary petróleo, accent amarillo, secondary, quiet, danger), `Lozenge` (casilla cuadrada redondeada), `Meter`, `PageHeader` (icono o número de parte encima del título), `Panel` (radio 14 px y sombra suave), `Tabs` (control segmentado), `ModeTag` (pastilla) e `Icon`.
-- **Navegación:** menú lateral oscuro fijo en escritorio con los mismos grupos; en móvil, cabecera translúcida, menú desplegable oscuro y barra inferior con indicador en pastilla. Las barras de acciones (Comprobar, Empezar, etc.) flotan como una tarjeta fija abajo.
-- **Inicio:** fecha y saludo grande, tarjeta principal oscura con la primera propuesta ("Empieza por aquí"), el resto de propuestas en tarjetas, racha de 14 días, resumen y acceso al simulacro.
+- **Estructura (reorganizada el 4-dic, 2.ª tanda):**
+  - **Barra superior** fija en todas las pantallas: buscador (`/buscar?q=`), selector de examen (abre `LevelPicker`), botón de tema (claro, oscuro, sistema) y círculo con la inicial del nombre (lleva a Mi progreso). En móvil, lupa y selector compacto.
+  - **Menú lateral claro** (escritorio) en 4 bloques: Inicio; Practicar (Use of English, Reading, Writing, Grammar, Vocabulary, Listening y Speaking "Pronto"); Repasar (Reto diario con aviso "Hoy", Mis errores con contador, Tarjetas, Práctica a medida); Examen (Simulacros, Formato y partes, Estrategia); Mi progreso. En móvil y tablet el mismo menú se abre como panel.
+  - **Barra inferior (móvil)** con 5 accesos: Inicio, Practicar (`/practicar`), Repasar (`/repasar`), Examen (`/simulacro`) y Progreso.
+  - **Páginas nuevas:** `/practicar` (`pages/PracticeHub.tsx`, todas las destrezas con `components/SkillGrid.tsx`) y `/repasar` (`pages/ReviewHub.tsx`, reto, errores, tarjetas y práctica a medida con su estado de hoy).
+  - **Inicio** (`pages/Home.tsx`): "Hola, nombre" con la fecha y un botón principal (Repetir lo último o Empezar); 4 métricas (racha con los últimos 14 días, ejercicios hechos, % de aciertos, pendientes de repasar); Plan de hoy (la primera propuesta destacada); Tu examen (progreso por destreza y acceso al simulacro con el último resultado); Practica por destreza; Actividad reciente en tabla.
+  - **Sección** (`SectionPage`): partes del examen en tarjetas de 2 columnas (número, nombre, preguntas, minutos, progreso y % de aciertos); temas de Grammar y Vocabulary en filas agrupadas por bloque con estado (Nuevo, %, completado). A la derecha, tu progreso en la sección y "Cómo es esta prueba".
+  - **Parte** (`PartPage`): ejercicios en tabla con número, ejercicio, estado (Sin hacer o mejor resultado) y acciones (Con tiempo, Practicar o Repetir). En móvil cada fila se apila.
+  - Cálculos de progreso compartidos en `lib/stats.ts` (`partProgress`, `sectionProgress`, `allProgress`, `scoreTone`).
+  - Las barras de acciones (Comprobar, Empezar, etc.) flotan como una tarjeta fija abajo. Enlace "Saltar al contenido" para teclado.
 - **Reglas:** sin emojis, sin separadores " · ", sin flechas de texto en los botones (se usa el icono `chevron`) y sin etiquetas en mayúsculas. El amarillo no se usa como decoración. Foco de teclado visible y se respeta `prefers-reduced-motion` (la única animación es una entrada suave de página).
 
 ## 4. Hoja de ruta
@@ -168,7 +176,7 @@ src/
 - [ ] **F9 – Extras:** más contenido (hecho en parte el 18-nov: UoE 10 por parte, Reading 6 por parte, Grammar 12 temas, Vocabulary 10 temas), corrección con IA, repetición espaciada
 
 ## 5. Estado actual
-- **Fase:** interfaz rediseñada el 4-dic (sección 3b). B1, B2, C1 y C2 completos (salvo Speaking, Listening y ranking, aplazados). F18 (C2) hecho. Siguiente: lo que pida José; el C2 tiene menos ejercicios que B2 y C1 y se puede ampliar.
+- **Fase:** interfaz rediseñada y reorganizada el 4-dic (sección 3b). B1, B2, C1 y C2 completos (salvo Speaking, Listening y ranking, aplazados). F18 (C2) hecho. Siguiente: lo que pida José; el C2 tiene menos ejercicios que B2 y C1 y se puede ampliar.
 - **Contenido actual:** 197 ejercicios o tareas: UoE 54 (13 en las Parts 1–3 y 15 en la Part 4), Reading 24 (8 por parte), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 24 (los 6 tipos del B2 First adulto). Además, 6 simulacros y 212 tarjetas en 7 mazos.
 - **Contenido B1:** 158 ejercicios o tareas: Reading 48 (8 por parte, 6 partes), Grammar 48 (16 temas), Vocabulary 48 (16 temas) y Writing 14. 6 simulacros y 190 tarjetas en 7 mazos.
 - **Contenido C2:** 136 ejercicios o tareas: UoE 24 (6 por parte), Reading 18 (6 por parte), Grammar 36 (12 temas), Vocabulary 36 (12 temas) y Writing 22. 6 simulacros y 175 tarjetas en 6 mazos.
@@ -202,6 +210,7 @@ src/
 | 2026-11-26 | F17: B1 Preliminary completo (formato, Reading 6 partes, Writing email/article/story, Grammar, Vocabulary, tarjetas, estrategia y simulacros). 1214 tests. Revisado en el navegador en escritorio y móvil | Más contenido para B1 o lo que pida José |
 | 2026-11-27 | F18: C2 Proficiency (formato, Reading & UoE 7 partes, Writing essay + 4 tipos con palabras propias, Grammar, Vocabulary, tarjetas, estrategia y simulacros). 1501 tests. Revisado en el navegador en escritorio y móvil | Ampliar C2 o lo que pida José |
 | 2026-12-04 | Rediseño visual "mesa de estudio" (sección 3b): paleta petróleo + amarillo subrayador, menú lateral oscuro, nuevo inicio, tipografía Onest + Bricolage Grotesque, componentes y barras flotantes. 1501 tests. Revisado en escritorio, móvil y modo oscuro | Lo que pida José |
+| 2026-12-04 | Reorganización de la interfaz: barra superior con buscador, examen, tema y perfil; menú en 4 bloques; páginas Practicar y Repasar; inicio con métricas, plan de hoy y tu examen; secciones en tarjetas y ejercicios en tabla con estado; 5 accesos en móvil. 1501 tests. Revisado en móvil, tablet, escritorio y modo oscuro | Lo que pida José |
 
 ## 7. Comandos
 ```
