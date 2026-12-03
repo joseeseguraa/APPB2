@@ -15,7 +15,7 @@ const media = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-
 export function applyTheme(pref: ThemePref = loadTheme()): void {
   const dark = pref === 'dark' || (pref === 'system' && !!media?.matches)
   document.documentElement.classList.toggle('dark', dark)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1e25' : '#ffffff')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#162123' : '#ffffff')
 }
 
 export function saveTheme(pref: ThemePref): void {

@@ -53,7 +53,7 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
                 setStep(1)
               }}
             >
-              <span className="grid place-items-center w-14 h-8 rounded-full border-2 border-print text-print text-sm font-extrabold mb-5">B2</span>
+              <span className="grid place-items-center w-12 h-12 rounded-xl bg-hl text-on-hl figure text-lg rotate-[-4deg] mb-5"><Icon name="reading" className="w-6 h-6" /></span>
               <h2 id="welcome-title" className="text-2xl font-bold tracking-[-0.02em]">
                 Te damos la bienvenida
               </h2>

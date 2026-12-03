@@ -182,7 +182,7 @@ export default function QuizSession({ cards, onAnswer, onFinish, endExtra, allow
           )}
         </div>
       )}
-      <div className="sticky bottom-[calc(3.9rem+env(safe-area-inset-bottom))] sm:bottom-0 z-20 mt-6 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-3 bg-bg/95 backdrop-blur border-t border-line flex gap-2 items-center">
+      <div className="sticky bottom-[calc(4.4rem+env(safe-area-inset-bottom))] sm:bottom-4 z-20 px-3 sm:px-4 py-2.5 rounded-2xl bg-paper/95 backdrop-blur border border-line shadow-[0_8px_30px_-8px_rgb(20_32_31/0.25)] mt-6 flex gap-2 items-center">
         {result === null ? (
           <>
             <button onClick={check} disabled={!value[0].trim()} className={btn('primary')}>

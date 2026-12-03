@@ -17,7 +17,7 @@ function PartRow({ section, p, index, isExam, progress }: { section: SectionInfo
       className="flex items-center gap-4 px-4 sm:px-5 py-4 hover:bg-bg/70 transition-colors first:rounded-t-[var(--radius-panel)] last:rounded-b-[var(--radius-panel)]"
     >
       {isExam ? (
-        <span className="shrink-0 grid place-items-center w-10 h-10 rounded-full border-2 border-print text-print font-bold tabular-nums">{p.number}</span>
+        <span className="shrink-0 grid place-items-center w-10 h-10 rounded-xl bg-print-soft text-print figure text-lg">{p.number}</span>
       ) : (
         <span className="shrink-0 w-8 text-center text-ink-3 font-semibold tabular-nums">{index}</span>
       )}

@@ -98,8 +98,8 @@ export function ActionBar({ children, sticky = true }: { children: ReactNode; st
   return (
     <div
       className={`${
-        sticky ? 'sticky bottom-[calc(3.9rem+env(safe-area-inset-bottom))] sm:bottom-0 z-20 bg-bg/95 backdrop-blur border-t border-line' : ''
-      } mt-8 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-3 flex flex-wrap gap-2 items-center`}
+        sticky ? 'sticky bottom-[calc(4.4rem+env(safe-area-inset-bottom))] sm:bottom-4 z-20 px-3 sm:px-4 py-2.5 rounded-2xl bg-paper/95 backdrop-blur border border-line shadow-[0_8px_30px_-8px_rgb(20_32_31/0.25)]' : ''
+      } mt-8 flex flex-wrap gap-2 items-center`}
     >
       {children}
     </div>
@@ -393,9 +393,11 @@ function OptionButton({
       disabled={disabled}
       onClick={onClick}
       aria-pressed={state === 'marked' || state === 'correct' || state === 'wrong'}
-      className={`group flex items-start gap-2.5 rounded-md px-2 py-1.5 -mx-2 text-left transition-colors enabled:hover:bg-bg ${block ? 'w-full' : ''}`}
+      className={`group flex items-start gap-3 rounded-lg px-2 py-1.5 -mx-2 text-left transition-colors ${
+        state === 'marked' ? 'bg-print-soft' : 'enabled:hover:bg-bg'
+      } ${block ? 'w-full' : ''}`}
     >
-      <span className="pt-[0.1rem]">
+      <span className="-my-0.5">
         <Lozenge letter={letter} state={state} />
       </span>
       <span className={`text-[0.98rem] leading-snug ${text}`}>{label}</span>
@@ -406,7 +408,7 @@ function OptionButton({
 /** Número de hueco impreso (como en el cuadernillo). */
 function GapNo({ n }: { n: number }) {
   return (
-    <span className="inline-grid place-items-center min-w-[1.4rem] h-[1.4rem] px-1 rounded-full border-[1.5px] border-print text-print font-sans text-[0.7rem] font-bold align-[0.15em]">
+    <span className="inline-grid place-items-center min-w-[1.45rem] h-[1.45rem] px-1 rounded-md bg-print text-on-ink font-sans text-[0.72rem] font-bold align-[0.15em]">
       {n}
     </span>
   )

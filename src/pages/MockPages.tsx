@@ -266,7 +266,7 @@ function MockRueRunner({ n }: { n: number }) {
       {summary}
 
       {/* Pestañas de partes */}
-      <nav className="sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-2 mb-6 bg-bg/95 backdrop-blur border-b border-line flex gap-1 overflow-x-auto" aria-label="Partes">
+      <nav className="sticky top-[4.5rem] lg:top-3 z-20 p-1.5 mb-6 rounded-xl bg-paper/95 backdrop-blur border border-line shadow-[var(--shadow-panel)] flex gap-1 overflow-x-auto" aria-label="Partes">
         {parts.map((_, i) => {
           const done = answers[i].filter((x) => x.trim()).length
           const r = results?.[i]
@@ -275,7 +275,7 @@ function MockRueRunner({ n }: { n: number }) {
               key={i}
               onClick={() => go(i)}
               aria-current={tab === i}
-              className={`shrink-0 h-10 rounded-md px-3 text-sm transition-colors ${tab === i ? 'bg-ink text-on-ink' : 'hover:bg-paper'}`}
+              className={`shrink-0 h-9 rounded-lg px-3 text-sm transition-colors ${tab === i ? 'bg-print text-on-ink' : 'hover:bg-bg'}`}
             >
               <b>Part {i + 1}</b>{' '}
               <span className={`tabular-nums ${tab === i ? 'text-on-ink/70' : 'text-ink-3'}`}>

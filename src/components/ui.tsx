@@ -7,12 +7,12 @@ type Variant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'accent'
 /** Clases de botón reutilizables en <button> y <Link>. */
 export function btn(variant: Variant = 'primary', size: 'md' | 'sm' = 'md'): string {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap'
+    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap select-none'
   const sizes = { md: 'h-11 px-5 text-[0.95rem]', sm: 'h-9 px-3.5 text-sm' }
   const variants: Record<Variant, string> = {
-    primary: 'bg-ink text-on-ink hover:opacity-90',
-    accent: 'bg-print text-on-ink hover:bg-print-deep',
-    secondary: 'bg-paper text-ink border border-line-strong hover:border-ink',
+    primary: 'bg-print text-on-ink hover:bg-print-deep shadow-[0_1px_0_rgb(0_0_0/0.08),inset_0_1px_0_rgb(255_255_255/0.12)]',
+    accent: 'bg-hl text-on-hl hover:brightness-95 shadow-[0_1px_0_rgb(0_0_0/0.08)]',
+    secondary: 'bg-paper text-ink border border-line-strong hover:border-ink-3 hover:bg-bg/60',
     quiet: 'text-ink-2 hover:text-ink hover:bg-line/60',
     danger: 'bg-paper text-bad border border-bad/30 hover:bg-bad-soft',
   }
@@ -24,13 +24,13 @@ export function btn(variant: Variant = 'primary', size: 'md' | 'sm' = 'md'): str
 export type MarkState = 'empty' | 'marked' | 'correct' | 'wrong' | 'missed' | 'dim'
 
 /**
- * La casilla ovalada de la hoja de respuestas de Cambridge.
- * empty: impresa en magenta · marked: rellenada a lápiz (grafito) · correct/wrong: corregida.
+ * La casilla de la hoja de respuestas.
+ * empty: impresa en petróleo · marked: rellenada por el alumno · correct/wrong: corregida.
  */
 export function Lozenge({ letter, state }: { letter: string; state: MarkState }) {
   const styles: Record<MarkState, string> = {
-    empty: 'border-print/70 text-print bg-paper',
-    marked: 'border-ink bg-ink text-on-ink',
+    empty: 'border-print/45 text-print bg-paper',
+    marked: 'border-print bg-print text-on-ink',
     correct: 'border-ok bg-ok text-on-ink',
     wrong: 'border-bad bg-bad text-on-ink',
     missed: 'border-ok text-ok bg-ok-soft border-dashed',
@@ -39,7 +39,7 @@ export function Lozenge({ letter, state }: { letter: string; state: MarkState })
   return (
     <span
       aria-hidden
-      className={`inline-grid place-items-center shrink-0 w-9 h-[1.35rem] rounded-full border-[1.5px] text-[0.72rem] font-bold tracking-wide transition-colors ${styles[state]}`}
+      className={`inline-grid place-items-center shrink-0 w-7 h-7 rounded-lg border-[1.5px] text-[0.78rem] font-bold transition-colors ${styles[state]}`}
     >
       {letter}
     </span>
@@ -50,10 +50,10 @@ export function Lozenge({ letter, state }: { letter: string; state: MarkState })
 
 export function Meter({ value, tone = 'ink', className = '' }: { value: number; tone?: 'ink' | 'score'; className?: string }) {
   const v = Math.max(0, Math.min(100, value))
-  const color = tone === 'ink' ? 'bg-ink' : v >= 75 ? 'bg-ok' : v >= 50 ? 'bg-warn' : 'bg-bad'
+  const color = tone === 'ink' ? 'bg-print' : v >= 75 ? 'bg-ok' : v >= 50 ? 'bg-warn' : 'bg-bad'
   return (
-    <div className={`h-1.5 rounded-full bg-line overflow-hidden ${className}`} role="presentation">
-      <div className={`h-full rounded-full ${color}`} style={{ width: `${v}%` }} />
+    <div className={`h-2 rounded-full bg-line overflow-hidden ${className}`} role="presentation">
+      <div className={`h-full rounded-full ${color} transition-[width] duration-500`} style={{ width: `${v}%` }} />
     </div>
   )
 }
@@ -70,24 +70,26 @@ export function PageHeader({
   title: ReactNode
   lead?: ReactNode
   aside?: ReactNode
-  /** número de parte del examen (se muestra en tinta magenta) */
+  /** número de parte del examen */
   number?: number
   /** icono de sección (si no hay número de parte) */
   icon?: IconName
 }) {
   return (
-    <header className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0 max-w-2xl flex gap-4 items-start">
-        {number === undefined && icon && <IconTile name={icon} />}
+    <header className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <div className="min-w-0 max-w-2xl">
+        {number === undefined && icon && (
+          <span className="mb-4 grid place-items-center w-11 h-11 rounded-xl bg-print-soft text-print">
+            <Icon name={icon} className="w-[1.35rem] h-[1.35rem]" />
+          </span>
+        )}
         {number !== undefined && (
-          <span className="shrink-0 grid place-items-center w-12 h-12 rounded-full border-2 border-print text-print text-xl font-bold tabular-nums">
+          <span className="mb-4 inline-grid place-items-center min-w-11 h-11 px-2 rounded-xl bg-print text-on-ink figure text-xl">
             {number}
           </span>
         )}
-        <div className="min-w-0">
-          <h1 className="text-[1.75rem] sm:text-[2.1rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
-          {lead && <p className="mt-1.5 text-ink-2 text-[1.02rem] leading-relaxed">{lead}</p>}
-        </div>
+        <h1 className="text-[2rem] sm:text-[2.6rem] leading-[1.05] text-balance">{title}</h1>
+        {lead && <p className="mt-3 text-ink-2 text-[1.05rem] leading-relaxed max-w-[62ch]">{lead}</p>}
       </div>
       {aside}
     </header>
@@ -97,7 +99,9 @@ export function PageHeader({
 /* ---------- Panel ---------- */
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`bg-paper border border-line rounded-[var(--radius-panel)] ${className}`}>{children}</div>
+  return (
+    <div className={`bg-paper border border-line rounded-[var(--radius-panel)] shadow-[var(--shadow-panel)] ${className}`}>{children}</div>
+  )
 }
 
 /* ---------- Pestañas ---------- */
@@ -112,15 +116,15 @@ export function Tabs<T extends string>({
   items: { value: T; label: ReactNode }[]
 }) {
   return (
-    <div role="tablist" className="flex gap-6 border-b border-line mb-6 overflow-x-auto">
+    <div role="tablist" className="inline-flex max-w-full gap-1 p-1 mb-6 rounded-xl bg-line/60 overflow-x-auto">
       {items.map((it) => (
         <button
           key={it.value}
           role="tab"
           aria-selected={value === it.value}
           onClick={() => onChange(it.value)}
-          className={`-mb-px pb-2.5 pt-1 text-[0.95rem] font-semibold border-b-2 transition-colors whitespace-nowrap ${
-            value === it.value ? 'border-print text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'
+          className={`h-9 px-4 rounded-lg text-[0.92rem] font-semibold transition-colors whitespace-nowrap ${
+            value === it.value ? 'bg-paper text-ink shadow-[var(--shadow-panel)]' : 'text-ink-2 hover:text-ink'
           }`}
         >
           {it.label}
@@ -134,12 +138,12 @@ export function Tabs<T extends string>({
 
 export function ModeTag({ mode }: { mode: 'practice' | 'exam' }) {
   return mode === 'exam' ? (
-    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-print">
-      <span className="w-2 h-2 rounded-full bg-print" aria-hidden /> Modo examen
+    <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-print text-on-ink text-[0.8rem] font-semibold">
+      <span className="w-1.5 h-1.5 rounded-full bg-hl" aria-hidden /> Modo examen
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2">
-      <span className="w-2 h-2 rounded-full bg-ink-3" aria-hidden /> Práctica libre
+    <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-print-soft text-print text-[0.8rem] font-semibold">
+      <span className="w-1.5 h-1.5 rounded-full bg-print" aria-hidden /> Práctica libre
     </span>
   )
 }
@@ -294,7 +298,7 @@ export function Icon({ name, className = 'w-5 h-5' }: { name: IconName; classNam
 export function IconTile({ name, tone = 'print' }: { name: IconName; tone?: 'print' | 'ink' }) {
   return (
     <span
-      className={`shrink-0 grid place-items-center w-11 h-11 rounded-lg ${tone === 'print' ? 'bg-print-soft text-print' : 'bg-ink text-on-ink'}`}
+      className={`shrink-0 grid place-items-center w-11 h-11 rounded-xl ${tone === 'print' ? 'bg-print-soft text-print' : 'bg-print text-on-ink'}`}
     >
       <Icon name={name} className="w-[1.35rem] h-[1.35rem]" />
     </span>

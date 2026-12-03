@@ -21,7 +21,7 @@ export default function LevelPicker({ current, onClose }: { current?: Level; onC
   useEffect(() => first.current?.focus(), [])
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="lp-title">
-      <div className="w-full max-w-lg bg-paper rounded-xl shadow-xl p-6 sm:p-8">
+      <div className="w-full max-w-lg bg-paper rounded-2xl shadow-2xl p-6 sm:p-8">
         <h2 id="lp-title" className="text-2xl font-bold tracking-tight">¿Qué examen preparas?</h2>
         <p className="text-ink-2 mt-1.5">Cada nivel tiene sus propios ejercicios, errores y progreso. Puedes cambiar cuando quieras desde el menú.</p>
         <div className="grid gap-3 mt-6">
@@ -33,7 +33,7 @@ export default function LevelPicker({ current, onClose }: { current?: Level; onC
               className={`text-left rounded-lg border-2 p-4 transition-colors hover:border-print ${l === current ? 'border-print bg-print-soft' : 'border-line'}`}
             >
               <span className="flex items-center gap-3">
-                <span className="grid place-items-center w-11 h-7 rounded-full border-2 border-print text-print text-xs font-extrabold">{LEVELS[l].code}</span>
+                <span className="grid place-items-center w-10 h-10 rounded-lg bg-hl text-on-hl figure text-sm">{LEVELS[l].code}</span>
                 <span className="font-bold text-lg">{ABOUT[l].title}</span>
                 {l === current && <span className="ml-auto text-sm font-semibold text-print">Actual</span>}
               </span>

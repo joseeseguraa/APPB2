@@ -8,6 +8,7 @@ import { dateKey, dueKeys, loadDaily } from '../lib/review'
 import { loadUser } from '../lib/user'
 import { currentDecks } from '../data/flashcards'
 import { deckStats } from '../lib/flashcards'
+import { levelInfo } from '../lib/level'
 
 interface Located {
   s: SectionInfo
@@ -152,57 +153,90 @@ export default function Home() {
   })
 
   const last = recent[0]
+  const [lead, ...rest] = suggestions.slice(0, 4)
+  const name = loadUser().name
+  const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const info = levelInfo()
 
   return (
     <div className="max-w-5xl">
-      <header className="mb-8">
-        <h1 className="text-[2rem] sm:text-[2.4rem] leading-[1.1] font-bold tracking-[-0.025em]">
+      <header className="mb-8 sm:mb-10">
+        <p className="text-ink-3 font-medium first-letter:uppercase">{today}</p>
+        <h1 className="mt-1 text-[2.2rem] sm:text-[3rem] leading-[1.02] text-balance">
           {greeting()}
-          {loadUser().name && `, ${loadUser().name}`}
+          {name && `, ${name}`}
         </h1>
-        <p className="mt-2 text-ink-2 text-[1.05rem]">
+        <p className="mt-3 text-ink-2 text-[1.05rem] max-w-[60ch]">
           {done === 0
-            ? 'Aquí verás qué te conviene practicar cada día. Empieza por cualquiera de estas propuestas.'
+            ? `Vamos a por el ${info.exam}. Empieza por la primera propuesta: en unos minutos sabrás por dónde vas.`
             : 'Esto es lo que te conviene practicar hoy.'}
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] items-start">
+      <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] items-start">
         <div className="grid gap-8 min-w-0">
+          {lead && (
+            <Link
+              to={lead.to}
+              className="group relative overflow-hidden rounded-[18px] bg-hero text-side-text p-6 sm:p-8 shadow-[0_10px_30px_-12px_rgb(13_43_47/0.55)]"
+            >
+              <BookletLines />
+              <span className="relative inline-flex items-center gap-2 h-7 px-3 rounded-full bg-hl text-on-hl text-[0.8rem] font-bold">
+                <Icon name={lead.icon} className="w-4 h-4" />
+                Empieza por aquí
+              </span>
+              <h2 className="relative mt-5 text-[1.6rem] sm:text-[2rem] leading-[1.1] max-w-[22ch]">{lead.title}</h2>
+              <p className="relative mt-2 text-side-text/75 max-w-[48ch]">{lead.why}</p>
+              <span className="relative mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-side-text text-hero font-semibold transition-transform group-hover:translate-x-0.5">
+                Empezar
+                <Icon name="chevron" className="w-4 h-4" />
+              </span>
+            </Link>
+          )}
+
           {last && (
             <Panel className="p-5 flex flex-wrap items-center gap-4">
-              <IconTile name={SECTION_ICON[last.loc.s.slug] ?? 'practice'} tone="ink" />
+              <IconTile name={SECTION_ICON[last.loc.s.slug] ?? 'practice'} />
               <div className="flex-1 min-w-[12rem]">
                 <p className="text-sm text-ink-3">Lo último que hiciste</p>
-                <p className="font-bold leading-snug">{last.loc.e.title}</p>
+                <p className="font-semibold leading-snug">{last.loc.e.title}</p>
                 <p className="text-sm text-ink-2">{partLabel(last.loc.s, last.loc.p)}</p>
               </div>
-              <Link to={`/s/${last.loc.s.slug}/${last.loc.p.slug}/${last.loc.e.id}?mode=practice`} className={btn('primary', 'sm')}>
+              <Link to={`/s/${last.loc.s.slug}/${last.loc.p.slug}/${last.loc.e.id}?mode=practice`} className={btn('secondary', 'sm')}>
                 Repetir
               </Link>
             </Panel>
           )}
 
-          <section>
-            <h2 className="text-lg font-bold mb-3">Para hoy</h2>
-            <Panel className="divide-y divide-line">
-              {suggestions.slice(0, 4).map((sg) => (
-                <Link key={sg.to} to={sg.to} className="group flex items-center gap-4 px-4 sm:px-5 py-4 hover:bg-bg/60 transition-colors">
-                  <IconTile name={sg.icon} />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold leading-snug">{sg.title}</p>
-                    <p className="text-sm text-ink-2 mt-0.5">{sg.why}</p>
-                  </div>
-                  <Icon name="chevron" className="w-5 h-5 text-ink-3 group-hover:text-ink transition-colors shrink-0" />
-                </Link>
-              ))}
-            </Panel>
-          </section>
+          {rest.length > 0 && (
+            <section>
+              <h2 className="text-xl mb-3">También para hoy</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {rest.map((sg) => (
+                  <Link
+                    key={sg.to}
+                    to={sg.to}
+                    className="group flex flex-col gap-3 p-5 rounded-[var(--radius-panel)] bg-paper border border-line shadow-[var(--shadow-panel)] hover:border-print/40 transition-colors"
+                  >
+                    <IconTile name={sg.icon} />
+                    <div className="flex-1">
+                      <p className="font-semibold leading-snug">{sg.title}</p>
+                      <p className="text-sm text-ink-2 mt-1">{sg.why}</p>
+                    </div>
+                    <span className="text-sm font-semibold text-print inline-flex items-center gap-1">
+                      Abrir
+                      <Icon name="chevron" className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           {recent.length > 0 && (
             <section>
-              <h2 className="text-lg font-bold mb-3">Últimos ejercicios</h2>
-              <Panel className="divide-y divide-line">
+              <h2 className="text-xl mb-3">Últimos ejercicios</h2>
+              <Panel className="divide-y divide-line overflow-hidden">
                 {recent.map(({ loc, r }) => {
                   const pct = Math.round((r.score / r.total) * 100)
                   const isW = loc.e.kind === 'writing'
@@ -210,7 +244,7 @@ export default function Home() {
                     <Link
                       key={loc.e.id}
                       to={`/s/${loc.s.slug}/${loc.p.slug}/${loc.e.id}?mode=practice`}
-                      className="flex items-center gap-4 px-4 sm:px-5 py-3 hover:bg-bg/60 transition-colors"
+                      className="flex items-center gap-4 px-4 sm:px-5 py-3.5 hover:bg-bg/60 transition-colors"
                     >
                       <Icon name={SECTION_ICON[loc.s.slug] ?? 'practice'} className="w-5 h-5 text-ink-3 shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -218,8 +252,8 @@ export default function Home() {
                         <p className="text-xs text-ink-3 truncate">{partLabel(loc.s, loc.p)}</p>
                       </div>
                       <span
-                        className={`text-sm font-bold tabular-nums ${
-                          isW ? 'text-ink-2' : pct >= 75 ? 'text-ok' : pct >= 50 ? 'text-warn' : 'text-bad'
+                        className={`text-sm font-bold tabular-nums px-2.5 py-1 rounded-full ${
+                          isW ? 'text-ink-2 bg-bg' : pct >= 75 ? 'text-ok bg-ok-soft' : pct >= 50 ? 'text-warn bg-warn-soft' : 'text-bad bg-bad-soft'
                         }`}
                       >
                         {r.score}/{r.total}
@@ -234,55 +268,73 @@ export default function Home() {
 
         <aside className="grid gap-4">
           <Panel className="p-5">
-            <div className="flex items-center gap-3">
-              <span className={`grid place-items-center w-11 h-11 rounded-full ${st > 0 ? 'bg-print-soft text-print' : 'bg-bg text-ink-3'}`}>
-                <Icon name="flame" className="w-6 h-6" />
-              </span>
-              <div>
-                <p className="text-2xl font-bold tabular-nums leading-none">
-                  {st} <span className="text-base font-semibold">{st === 1 ? 'día' : 'días'}</span>
-                </p>
-                <p className="text-sm text-ink-2 mt-1">{st > 0 ? 'seguidos practicando' : 'Practica hoy para empezar tu racha'}</p>
-              </div>
+            <div className="flex items-baseline gap-2">
+              <span className="figure text-[2.6rem] leading-none">{st}</span>
+              <span className="font-semibold">{st === 1 ? 'día seguido' : 'días seguidos'}</span>
             </div>
+            <p className="text-sm text-ink-2 mt-1">{st > 0 ? 'Sigue así: practica hoy para no cortar la racha.' : 'Practica hoy para empezar tu racha.'}</p>
             <div className="mt-5 grid gap-1" style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}>
               {last14.map(({ d, active }, i) => (
                 <span
                   key={i}
                   title={d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  className={`aspect-square rounded-[3px] ${active ? 'bg-print' : 'bg-line'} ${i === 13 ? 'ring-1 ring-offset-1 ring-ink-3' : ''}`}
+                  className={`h-7 rounded-[4px] ${active ? 'bg-print' : 'bg-line'} ${i === 13 ? 'outline-2 outline-offset-1 outline-hl' : ''}`}
                 />
               ))}
             </div>
-            <p className="mt-2 text-xs text-ink-3">Últimas dos semanas</p>
+            <div className="mt-2 flex justify-between text-xs text-ink-3">
+              <span>Hace dos semanas</span>
+              <span>Hoy</span>
+            </div>
           </Panel>
 
-          <Panel className="p-5 grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-2xl font-bold tabular-nums leading-none">{done}</p>
-              <p className="text-sm text-ink-2 mt-1">de {allEx.length} hechos</p>
+          <Panel className="p-5">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="figure text-[1.9rem] leading-none">{done}</p>
+                <p className="text-sm text-ink-2 mt-1.5">de {allEx.length} ejercicios</p>
+              </div>
+              <div>
+                <p className="figure text-[1.9rem] leading-none">{accuracy === null ? '–' : `${accuracy}%`}</p>
+                <p className="text-sm text-ink-2 mt-1.5">de aciertos</p>
+              </div>
             </div>
-            <div>
-              <p className="text-2xl font-bold tabular-nums leading-none">{accuracy === null ? '—' : `${accuracy}%`}</p>
-              <p className="text-sm text-ink-2 mt-1">de aciertos</p>
-            </div>
-            <Meter value={(done / allEx.length) * 100} className="col-span-2" />
-            <Link to="/progreso" className="col-span-2 text-sm font-semibold text-print hover:underline underline-offset-2">
-              Ver mi progreso completo
+            <Meter value={(done / allEx.length) * 100} className="mt-5" />
+            <Link to="/progreso" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-print hover:underline underline-offset-4">
+              Ver mi progreso
+              <Icon name="chevron" className="w-4 h-4" />
             </Link>
           </Panel>
 
-          {(
-          <Panel className="p-5 !bg-ink !border-ink text-on-ink">
-            <p className="font-bold">¿Listo para medirte?</p>
-            <p className="text-on-ink/75 text-sm mt-1 leading-relaxed">Haz un simulacro con el tiempo oficial y obtén una nota estimada.</p>
-            <Link to="/simulacro" className={`${btn('secondary', 'sm')} mt-4 !border-transparent`}>
-              Ir a simulacros
+          <Panel className="p-5 !bg-hl-soft !border-hl/60">
+            <div className="flex items-center gap-2 text-print">
+              <Icon name="mock" className="w-5 h-5" />
+              <p className="font-display font-bold text-lg text-ink">Simulacro completo</p>
+            </div>
+            <p className="text-ink-2 text-sm mt-1.5 leading-relaxed">
+              Con el tiempo oficial del {info.exam} y una nota estimada en la escala de Cambridge.
+            </p>
+            <Link to="/simulacro" className={`${btn('primary', 'sm')} mt-4`}>
+              Hacer un simulacro
             </Link>
           </Panel>
-          )}
         </aside>
       </div>
     </div>
+  )
+}
+
+/** Renglones de cuadernillo de examen, como fondo de la tarjeta principal. */
+function BookletLines() {
+  return (
+    <svg aria-hidden className="absolute inset-0 w-full h-full text-side-text/[0.06]" preserveAspectRatio="none">
+      <defs>
+        <pattern id="booklet-lines" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M0 23.5H24" stroke="currentColor" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#booklet-lines)" />
+      <line x1="56" y1="0" x2="56" y2="100%" stroke="#ffdd4a" strokeOpacity="0.25" />
+    </svg>
   )
 }
